@@ -27,7 +27,10 @@ Depends: R (>= 4.1.0), SummarizedExperiment
 Imports: tools, grid, grDevices, jsonlite, methods, stats, utils, data.table, S4Vectors, rlang, dplyr,
         tidyr, forcats, ggplot2 (>= 3.5.0), limma, fgsea, ropls, imputeLCMD,
         magrittr
-License: MIT + file LICENSE
+License: file LICENSE
+License_is_FOSS: yes
+Copyright: 2019 Ahmed Mohamed (original lipidr code), 2026 David Guardamino
+    Ojeda (original contributions to easyLipidomics)
 Suggests: missForest (>= 1.6.1), withr, ggrepel, plotly, BiocParallel,
         testthat
 biocViews: Lipidomics, MassSpectrometry, Normalization, QualityControl,

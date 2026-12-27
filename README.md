@@ -2,7 +2,7 @@
 
 <img src="man/figures/logo.png" align="right" height="146" alt="easyLipidomics logo" />
 
-[![R package checks](https://github.com/DavidGO464/easyLipidomics/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/DavidGO464/easyLipidomics/actions/workflows/R-CMD-check.yaml) · [MIT license](LICENSE.md) · [Release 1.6.1](https://github.com/DavidGO464/easyLipidomics/releases/tag/v1.6.1)
+[![R package checks](https://github.com/DavidGO464/easyLipidomics/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/DavidGO464/easyLipidomics/actions/workflows/R-CMD-check.yaml) · [MIT license](LICENSE) · [Release 1.6.1](https://github.com/DavidGO464/easyLipidomics/releases/tag/v1.6.1)
 
 **Analyze lipid intensities in R and trace how each measurement enters a result.** Start with Skyline exports or a matrix. Review ambiguous lipid names, inspect sample quality, compare groups and test enrichment by lipid class, chain length or unsaturation.
 
@@ -107,7 +107,12 @@ For a dedicated structure-aware enrichment workflow, see [easyLSEA](https://gith
 
 ## Provenance
 
-Based on [lipidr 2.28.0](https://bioconductor.org/packages/lipidr/) (5be389e), copyright 2019 Ahmed Mohamed, MIT license. Please cite the original package alongside this derivative.
+easyLipidomics is distributed under the [MIT License](LICENSE). It builds on [lipidr 2.28.0](https://bioconductor.org/packages/lipidr/) (5be389e).
+
+- Original lipidr code © 2019 Ahmed Mohamed.
+- Original contributions to easyLipidomics © 2026 David Guardamino Ojeda.
+
+Please cite the original package alongside this derivative.
 
 For citation details use `citation("easyLipidomics")` and cite the [original lipidr article](https://doi.org/10.1021/acs.jproteome.0c00082). Original authors are credited for upstream work. This project is independently maintained.
 

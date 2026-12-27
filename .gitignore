@@ -1,0 +1,14 @@
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+.Renviron
+.Rprofile
+.DS_Store
+*.Rproj
+*.Rcheck/
+*.tar.gz
+*.zip
+*.log
+Rplots.pdf
+.env

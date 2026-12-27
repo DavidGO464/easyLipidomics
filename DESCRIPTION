@@ -1,0 +1,38 @@
+Package: easyLipidomics
+Title: Lipidomics Data Analysis with easyLipidomics
+Version: 1.6.1
+Authors@R: c(
+    person("David", "Guardamino Ojeda",
+           role = c("aut", "cre"),
+           email = "david.guardamino@gmail.com",
+           comment = c(ORCID = "0000-0002-3122-2218")),
+    person(
+        "Ahmed", "Mohamed", 
+        email = "mohamed@kuicr.kyoto-u.ac.jp", role = "ctb",
+        comment = c(ORCID = "0000-0001-6507-5300")
+    ),
+    person(
+        "Ahmed", "Mohamed", 
+        email = "ahmed.mohamed@qimrberghofer.edu.au", role = "aut"
+    ),
+    person(
+        "Jeffrey", "Molendijk", 
+        email = "Jeffrey.Molendijk@qimrberghofer.edu.au", role = "aut"
+    ))
+Description: An independently maintained derivative of 'lipidr' for targeted
+    and untargeted lipidomics. Import Skyline exports and intensity matrices,
+    check sample annotations, normalize measurements, perform differential
+    and multivariate analyses, and test lipid sets for enrichment.
+Depends: R (>= 4.1.0), SummarizedExperiment
+Imports: tools, grid, grDevices, jsonlite, methods, stats, utils, data.table, S4Vectors, rlang, dplyr,
+        tidyr, forcats, ggplot2 (>= 3.5.0), limma, fgsea, ropls, imputeLCMD,
+        magrittr
+License: MIT + file LICENSE
+Suggests: missForest (>= 1.6.1), withr, ggrepel, plotly, BiocParallel,
+        testthat
+biocViews: Lipidomics, MassSpectrometry, Normalization, QualityControl,
+        Visualization
+Language: en-US
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.0.0
+Encoding: UTF-8

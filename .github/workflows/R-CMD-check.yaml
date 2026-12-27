@@ -30,7 +30,10 @@ jobs:
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck
+          # BiocParallel 1.46.0 calls a Boost API changed in BH 1.93 on Linux.
+          extra-packages: |
+            any::rcmdcheck
+            ${{ runner.os == 'Linux' && 'BH@1.87.0-1' || '' }}
           needs: check
       - uses: r-lib/actions/check-r-package@v2
         with:

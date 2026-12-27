@@ -2,13 +2,40 @@
 
 <img src="man/figures/logo.png" align="right" height="146" alt="easyLipidomics logo" />
 
-**Lipidomics in R, from intensity tables to lipid set enrichment**
+[![R package checks](https://github.com/DavidGO464/easyLipidomics/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/DavidGO464/easyLipidomics/actions/workflows/R-CMD-check.yaml) · [MIT license](LICENSE.md) · [Release 1.6.1](https://github.com/DavidGO464/easyLipidomics/releases/tag/v1.6.1)
 
-Import Skyline exports or intensity matrices, review lipid annotations, run quality checks and compare groups. Explore individual molecules and lipid classes with reproducible figures.
+**Analyze lipid intensities in R and trace how each measurement enters a result.** Start with Skyline exports or a matrix. Review ambiguous lipid names, inspect sample quality, compare groups and test enrichment by lipid class, chain length or unsaturation.
 
-**Version 1.6.1 · R package `easyLipidomics` · MIT**
+[Read the user manual](inst/USER-GUIDE.md) · [Run the worked examples](inst/walkthrough.R) · [Download the offline guide](https://github.com/DavidGO464/easyLipidomics/releases/download/v1.6.1/easyLipidomics-manual.html) · [Installation](#install-from-github)
 
-An independent derivative of [lipidr](https://www.lipidr.org/) 2.28.0 by Ahmed Mohamed and Jeffrey Molendijk. Maintained by [David Guardamino Ojeda](https://orcid.org/0000-0002-3122-2218).
+## What changed from lipidr?
+
+easyLipidomics is an independently maintained derivative of [lipidr 2.28.0](https://bioconductor.org/packages/lipidr/) by Ahmed Mohamed and Jeffrey Molendijk. We retain the LipidomicsExperiment data model, the core Skyline workflow and established methods including limma, ropls and fgsea. David Guardamino Ojeda maintains this project. This is a separate project from the upstream Bioconductor release.
+
+The changes address decisions that can affect which lipids enter an analysis, their estimated fold changes and how researchers interpret a model.
+
+| Research decision | Behavior in lipidr 2.28.0 | What easyLipidomics adds or changes |
+|---|---|---|
+| Can I trust this name? | Parses lipid classes and chain totals and reports unparsed names. | Keeps original and proposed names, flags partial assignments and possible overlaps, and maps supported structures to LIPID MAPS names and codes. |
+| What if my class lacks a standard in this file? | The implementation uses a factor of 1 for unmatched rows. | Uses the mean of relative profiles across all standards, warns and records the fallback. This can change measured effects. |
+| Which measurement enters the ranked list? | Selects the largest signed ranking statistic per repeated name and contrast. | Stops by default. For logFC, choose max, max_abs, mean or median after review. Inspect the duplicate report and resolved ranking. |
+| Does my permutation setting reach fgsea? | The helper accepts nperm without forwarding it. | Passes explicit nperm to fgsea. Omitting it retains multilevel inference. |
+| How do I handle missing values? | Offers seven imputation methods via imputeLCMD. | Adds optional missForest, input checks and recorded parameters. Imputation still requires a defensible missingness assumption. |
+| Will a group separation generalize? | Fits exploratory multivariate models with ropls. | Adds a separate held-out workflow with training-fold preprocessing, prediction tables, VIP, S-plots and permutation diagnostics. |
+| Can another researcher inspect my choices? | Provides analysis objects and plotting functions. | Adds input reports, recorded processing steps, class-focused plots and an export with data, figures, session details and checksums. |
+
+These are implementation differences. Their value depends on your data and study design. The [original source](https://github.com/ahmohamed/lipidr), [user manual](inst/USER-GUIDE.md) and [regression tests](tests/testthat) provide context for evaluating the changes.
+
+## A practical example
+
+A sum annotation such as `PC 34:1` and a chain annotation such as `PC 16:0/18:1` can describe overlapping measurements. Equal totals alone do not establish identity. Use the following check before deciding which signals should enter enrichment.
+
+~~~r
+library(easyLipidomics)
+labels <- c("PC 34:1", "PC 16:0/18:1", "PC P-16:0/14:0", "PI 34:1p")
+lipid_report(labels, "overlap")
+lipid_report(labels, "pending")
+~~~
 
 ## What changed across sphingomyelins?
 
@@ -19,17 +46,19 @@ In the bundled Skyline example, 10 of 27 sphingomyelin signals were higher in Hi
 <tr><td>Individual signals · filled points meet both thresholds</td><td>Lipid classes · red outlines indicate significant sets</td></tr>
 </table>
 
-The LSEA example excludes unresolved assignments, potential overlaps and internal standards. The class median is descriptive. Enrichment is tested separately using ranked molecules.
+The volcano highlights all 27 SM signals. The enrichment analysis includes 24 SM entries after excluding unresolved assignments, possible overlaps and internal standards across the dataset. The class median is descriptive. Enrichment is tested separately using ranked molecules.
 
 ## Install from GitHub
 
-Use a fresh R session with a compatible Bioconductor release. For a published release, append `@v1.6.1` to the repository name once that tag exists.
+Use a fresh R session with a compatible Bioconductor release. The example pins version 1.6.1. Remove `@v1.6.1` for the current development branch.
 
 ~~~r
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
 if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
-BiocManager::install("DavidGO464/easyLipidomics", update = FALSE, ask = FALSE)
+BiocManager::install("DavidGO464/easyLipidomics@v1.6.1", update = FALSE, ask = FALSE)
 ~~~
+
+After installation, access the manual and script with `system.file("USER-GUIDE.md", package = "easyLipidomics")` and `system.file("walkthrough.R", package = "easyLipidomics")`. For Linux source builds, see the [troubleshooting section](inst/USER-GUIDE.md#11-troubleshooting-and-reporting).
 
 ## Install from a local source archive
 
@@ -62,7 +91,7 @@ volcano_summary(de, highlight = "SM")
 a <- lipid_report(d)
 keep <- a$status == "parsed" & !a$possible_overlap & !a$istd
 set.seed(2601)
-en <- lsea(de[keep, ])
+en <- lsea(de[keep, ], BPPARAM = BiocParallel::SerialParam())
 plot_enrichment(attr(en, "ranked_data"), significant_lipidsets(en))
 ~~~
 

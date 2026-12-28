@@ -71,3 +71,18 @@ test_that("sets, ranks and figures use the chosen convention", {
     expect_true(length(suppressMessages(ggplot2::ggplot_build(p))$data)>0L)
   }
 })
+
+test_that("base oxygen and vinyl constraints survive projection", {
+  a <- annotate_lipids(c("PC P-1:0/18:0","PC O-30:0"),"ignore",TRUE)
+  expect_equal(a$status[1],"review")
+  expect_equal(a$db_vinyl[2],0)
+  data(data_normalized)
+  b <- annotate_lipids(data_normalized,"ignore",TRUE)
+  expect_true(any(b$Class %in% "SPH"))
+  expect_true(all(b$linkage_type[b$Class %in% "SPH"]=="sphingoid_base"))
+  skip_if_not_installed("rgoslin")
+  x <- c("SM d18:0/16:0","Cer d18:0/C16:0","Cer d18:1/16:0")
+  z <- annotate_lipids(x,"ignore",TRUE,"rgoslin")
+  expect_equal(z$comparison,rep("agreement",3))
+  expect_equal(z$db_chain_cc,c(0,0,1))
+})

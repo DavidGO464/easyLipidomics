@@ -160,6 +160,12 @@
     !family %in% c("PC","LPC","PE","LPE","PG","LPG","PI","LPI","PS","LPS","PA","LPA","DG","TG") |
     grepl("[/_][OP]-",raw) | grepl("[OP]-0:",raw)))
   bad[is.na(bad)] <- TRUE
+  # The vinyl linkage itself consumes two carbon positions.
+  for (i in which(z$linkage %in% "P-" & count>0L)) {
+    first <- token[[i]][1]
+    if(as.numeric(sub(":.*","",first)) <= as.numeric(sub(".*:","",first))+1)
+      bad[i] <- TRUE
+  }
   z$resolution <- ifelse(bad,"unresolved",ifelse(count==1 & cap>1,"sum","chains"))
   z$status <- ifelse(bad,"review",ifelse(suffix,"partial","parsed"))
   z$reason <- ifelse(bad,"Unknown class, unsupported syntax or inconsistent composition",

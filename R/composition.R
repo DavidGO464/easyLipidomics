@@ -7,11 +7,11 @@
   if ("class_conflict" %in% names(z)) ok <- ok & !z$class_conflict
   vinyl <- z$linkage %in% "P-"
   alkyl <- z$linkage %in% "O-"
-  ambiguous <- alkyl & z$resolution=="sum" &
+  ambiguous <- alkyl & z$resolution=="sum" & z$total_cs>0 &
     !grepl("^plasmanyl",z$Molecule,ignore.case=TRUE)
   z$linkage_type <- rep("acyl",n)
-  z$linkage_type[z$Class %in% c("Cer","Cer1P","SM","HexCer","GlucCer","LacCer")] <- "sphingolipid"
-  z$linkage_type[z$Class %in% c("Sa","So","Sa1P","So1P")] <- "sphingoid_base"
+  z$linkage_type[z$subclass %in% c("Cer","Cer1P","SM","HexCer","GlucCer","LacCer")] <- "sphingolipid"
+  z$linkage_type[z$subclass %in% c("Sa","So","Sa1P","So1P")] <- "sphingoid_base"
   z$linkage_type[vinyl] <- "plasmenyl"
   z$linkage_type[alkyl] <- "plasmanyl"
   z$linkage_type[ambiguous] <- "unresolved_ether"
@@ -52,7 +52,7 @@
     x$total_cs <- x$db_chain_cc
   }
   if(stratify_linkage) {
-    x$base_class <- as.character(x$Class)
+    if (!"base_class" %in% names(x)) x$base_class <- as.character(x$Class)
     x$Class <- x$base_class
     suffix <- c(plasmenyl=" P-",plasmanyl=" O-",unresolved_ether=" ether",unresolved=" unresolved")
     i <- x$linkage_type %in% names(suffix) & !is.na(x$Class)

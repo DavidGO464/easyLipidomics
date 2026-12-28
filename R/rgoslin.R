@@ -13,6 +13,7 @@
     goslin_level=getcol("Level"),goslin_formula=getcol("Sum.Formula"),
     goslin_mass=getcol("Mass",NA_real_),goslin_message=getcol("Message"),
     goslin_grammar=getcol("Grammar"),goslin_extended=getcol("Extended.Species.Name"),
+    goslin_lcb_o=getcol("LCB.O",NA_real_),
     goslin_bond=getcol("FA1.Bond.Type"),goslin_version=as.character(utils::packageVersion("rgoslin")))
 }
 
@@ -33,6 +34,13 @@
   restore <- ext & vinyl & grepl("^[A-Za-z]+ O-[0-9]+:[0-9]+$",label) &
     is.finite(b$goslin_db) & b$goslin_db>=1
   label[restore] <- paste0(b$goslin_class[restore]," P-",b$goslin_c[restore],":",b$goslin_db[restore]-1)
+  # A reported d/t/m base can be written with explicit hydroxyl groups
+  # in the normalized name. Check external base oxygen independently.
+  prefix <- c("m","d","t")[match(b$goslin_lcb_o,1:3)]
+  base <- ext & !is.na(prefix) & grepl("^(SM|Cer)[ (][mdt][0-9]",a$Molecule) &
+    grepl("^(SM|Cer) [0-9]+:[0-9]+;(O[123]|OH|[(]OH[)][23]|1OH,3OH)/[0-9]+:[0-9]+$",label)
+  label[base] <- paste0(b$goslin_class[base]," ",prefix[base],
+    sub("^[^ ]+ ","",sub(";[^/]+/","/",label[base])))
   g <- .lm_annotate(.native_annotation(label,"ignore",TRUE))
   nat <- a$status=="parsed"
   fit <- ext & g$status=="parsed" & is.finite(b$goslin_db) & is.finite(b$goslin_c) &
@@ -43,6 +51,7 @@
   agree <- both & a$Class==g$Class & a$total_cl==g$total_cl &
     a$total_cs==g$total_cs & a$linkage_type==g$linkage_type &
     a$resolution==g$resolution & .chain_key(a)==.chain_key(g)
+  agree[base] <- agree[base] & a$base_prefix[base]==prefix[base]
   agree[is.na(agree)] <- FALSE
   state <- rep("unresolved",nrow(a))
   state[nat & !ext] <- "native_only"

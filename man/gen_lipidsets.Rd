@@ -7,7 +7,9 @@
 gen_lipidsets(
   molecules,
   min_size = 2,
-  collections = c("Class", "total_cl", "total_cs")
+  collections = c("Class", "total_cl", "total_cs"),
+  db_convention = c("shorthand", "chain_cc"),
+  stratify_linkage = FALSE
 )
 }
 \arguments{
@@ -17,6 +19,12 @@ gen_lipidsets(
 in enrichment.}
 
 \item{collections}{Set families as described in \code{\link[=lsea]{lsea()}}.}
+
+\item{db_convention}{Use shorthand counts (default) or chain C=C including
+vinyl bonds. Unknown counts are omitted from unsaturation groups.}
+
+\item{stratify_linkage}{Split Class by linkage. Length and unsaturation sets
+remain pooled. Stratified trends are faceted by class and linkage.}
 }
 \value{
 List of lipid sets

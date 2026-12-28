@@ -2,9 +2,11 @@
 
 <img src="man/figures/logo.png" align="right" height="146" alt="easyLipidomics hex sticker" />
 
-[![R package checks](https://github.com/DavidGO464/easyLipidomics/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/DavidGO464/easyLipidomics/actions/workflows/R-CMD-check.yaml) · [MIT license](LICENSE) · [Release 1.6.1](https://github.com/DavidGO464/easyLipidomics/releases/tag/v1.6.1)
+[![R package checks](https://github.com/DavidGO464/easyLipidomics/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/DavidGO464/easyLipidomics/actions/workflows/R-CMD-check.yaml) · [MIT license](LICENSE) · [Release 1.7.0](https://github.com/DavidGO464/easyLipidomics/releases/tag/v1.7.0)
 
 **We built easyLipidomics to make the decisions behind a lipidomics result visible and reproducible.** Two names can describe the same lipid. A class may lack a matching internal standard. A model can separate groups in a plot yet perform poorly on new samples. We wanted researchers to see these issues early, choose how to handle them and keep a record of what changed.
+
+**New in 1.7.0.** A plasmalogen such as `PC P-16:0/14:0` has zero double bonds in the shorthand count and one chain C=C including the vinyl ether. Keep the native default, or compare it with optional rgoslin. [Inspect differences and choose an analysis convention](inst/USER-GUIDE.md#choosing-an-annotation-engine-and-double-bond-convention).
 
 We extended [lipidr 2.28.0](https://bioconductor.org/packages/lipidr/) by Ahmed Mohamed and Jeffrey Molendijk in five areas.
 
@@ -174,12 +176,12 @@ After excluding unresolved annotations and potential overlaps, **254 signals** (
 
 ## Install from GitHub
 
-Use a fresh R session with a compatible Bioconductor release. The example pins version 1.6.1. Remove `@v1.6.1` for the current development branch.
+Use a fresh R session with a compatible Bioconductor release. The example pins version 1.7.0. Remove `@v1.7.0` for the current development branch.
 
 ~~~r
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
 if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
-BiocManager::install("DavidGO464/easyLipidomics@v1.6.1", update = FALSE, ask = FALSE)
+BiocManager::install("DavidGO464/easyLipidomics@v1.7.0", update = FALSE, ask = FALSE)
 ~~~
 
 After installation, access the manual and script with `system.file("USER-GUIDE.md", package = "easyLipidomics")` and `system.file("walkthrough.R", package = "easyLipidomics")`. For Linux source builds, see the [troubleshooting section](inst/USER-GUIDE.md#11-troubleshooting-and-reporting).
@@ -193,7 +195,7 @@ if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocMana
 BiocManager::install(c("SummarizedExperiment", "jsonlite", "data.table", "S4Vectors",
   "rlang", "dplyr", "tidyr", "forcats", "ggplot2", "limma", "fgsea", "ropls",
   "imputeLCMD", "magrittr", "ggrepel", "plotly"), update = FALSE)
-install.packages("easyLipidomics_1.6.1.tar.gz", repos = NULL, type = "source")
+install.packages("easyLipidomics_1.7.0.tar.gz", repos = NULL, type = "source")
 ~~~
 
 ## Try it in R
@@ -211,7 +213,7 @@ volcano_summary(de, highlight = "SM")
 
 For the complete sequence, download [all-plots.R](https://raw.githubusercontent.com/DavidGO464/easyLipidomics/main/gallery/all-plots.R), open it in RStudio and select **Source**. Adjust `cv_limit`, `apply_cv`, `logfc_cutoff`, `alpha` and `perm_n` at the top. The script creates a new folder in your working directory with a 48-page PDF, individual PNGs, CSV tables, analysis objects and session details.
 
-- [User manual](inst/USER-GUIDE.md) · [Offline guide with 41 reference topics](https://github.com/DavidGO464/easyLipidomics/releases/download/v1.6.1/easyLipidomics-manual.html) · [Manual examples](inst/walkthrough.R)
+- [User manual](inst/USER-GUIDE.md) · [Offline guide with 41 reference topics](https://github.com/DavidGO464/easyLipidomics/releases/download/v1.7.0/easyLipidomics-manual.html) · [Manual examples](inst/walkthrough.R)
 - For Skyline, numeric matrices and Metabolomics Workbench, see [input options](inst/USER-GUIDE.md#2-choose-an-input-route). Inspect Workbench analyses separately with `combine = FALSE` before merging.
 - For your own analysis, inspect `check_lipid_data()` and `processing_history()`. Use `export_results()` to save named objects and a manifest. See [saving and reproducing results](inst/USER-GUIDE.md#10-save-inspect-and-reproduce).
 

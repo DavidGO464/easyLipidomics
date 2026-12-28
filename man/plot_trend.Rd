@@ -4,12 +4,23 @@
 \alias{plot_trend}
 \title{Plot a regulation trend line  between logFC and chain annotation}
 \usage{
-plot_trend(de_results, annotation = c("length", "unsat"))
+plot_trend(
+  de_results,
+  annotation = c("length", "unsat"),
+  db_convention = c("shorthand", "chain_cc"),
+  stratify_linkage = FALSE
+)
 }
 \arguments{
 \item{de_results}{Output of \url{de_analysis}.}
 
 \item{annotation}{Whether to fit trend line against chain \code{length} or \code{unsat}.}
+
+\item{db_convention}{Use shorthand counts (default) or chain C=C including
+vinyl bonds. Unknown counts are omitted from unsaturation groups.}
+
+\item{stratify_linkage}{Split Class by linkage. Length and unsaturation sets
+remain pooled. Stratified trends are faceted by class and linkage.}
 }
 \value{
 A ggplot object.

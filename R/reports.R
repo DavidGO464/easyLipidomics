@@ -1,5 +1,6 @@
 #' Inspect lipid identities and processing
 #' @param data LipidomicsExperiment. lipid_report also accepts character names.
+#' @param engine Annotation engine for lipid_report. See [annotate_lipids()].
 #' @param status Filter on name status, pending (review and unrecognized),
 #' duplicates (repeated standardized names) or overlap (possible structural overlap).
 #' @param measure Assay to check.
@@ -17,16 +18,18 @@
 #' processing_history(data_normalized)
 #' @export
 lipid_report <- function(data,status=c("all","standard","standardized","review",
-                                       "unrecognized","duplicates","overlap","pending")) {
+                                       "unrecognized","duplicates","overlap","pending","requires_review"),
+                                       engine=c("native","rgoslin","consensus")) {
   status <- match.arg(status)
-  a <- annotate_lipids(data,no_match="ignore",detailed=TRUE)
+  a <- annotate_lipids(data,no_match="ignore",detailed=TRUE,engine=match.arg(engine))
   keep <- switch(status,all=rep(TRUE,nrow(a)),duplicates=a$standard_duplicate,
-    overlap=a$possible_overlap,pending=a$name_status %in% c("review","unrecognized"),
+    overlap=a$possible_overlap,requires_review=a$requires_review,pending=a$name_status %in% c("review","unrecognized"),
     a$name_status==status)
   fields <- c("input_row","feature_id","original_name","standardized_name","name_status",
     "proposed_name","reason","name_rule","standard_duplicate","possible_overlap",
     "Class","Category","Main_class","Subclass","total_carbons","total_double_bonds",
-    "istd","class_conflict","status","Molecule","Category_code","Main_class_code","Subclass_code")
+    "istd","class_conflict","status","Molecule","Category_code","Main_class_code","Subclass_code",
+    .composition_fields,"comparison","native_class","native_c","native_db",grep("^goslin_",names(a),value=TRUE))
   as.data.frame(a[keep,intersect(fields,names(a)),drop=FALSE])
 }
 

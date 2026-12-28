@@ -4,7 +4,13 @@
 \alias{plot_chain_distribution}
 \title{Plot logFC of lipids per class showing chain information}
 \usage{
-plot_chain_distribution(de_results, contrast = NULL, measure = "logFC")
+plot_chain_distribution(
+  de_results,
+  contrast = NULL,
+  measure = "logFC",
+  db_convention = c("shorthand", "chain_cc"),
+  stratify_linkage = FALSE
+)
 }
 \arguments{
 \item{de_results}{Output of \code{\link[=de_analysis]{de_analysis()}}.}
@@ -14,6 +20,12 @@ the first comparison.}
 
 \item{measure}{Which measure to plot the distribution of: logFC, P.Value,
 adj.P.Val. Default is \code{logFC}}
+
+\item{db_convention}{Use shorthand counts (default) or chain C=C including
+vinyl bonds. Unknown counts are omitted from unsaturation groups.}
+
+\item{stratify_linkage}{Split Class by linkage. Length and unsaturation sets
+remain pooled. Stratified trends are faceted by class and linkage.}
 }
 \value{
 A ggplot object.

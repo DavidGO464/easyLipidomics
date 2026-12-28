@@ -157,8 +157,14 @@ plot_lipidclass <- function(data, type = c("boxplot", "sd"),
 #'   measure = "Area"
 #' )
 #' plot_chain_distribution(de_results)
+#' @param db_convention Use shorthand counts (default) or chain C=C including
+#' vinyl bonds. Unknown counts are omitted from unsaturation groups.
+#' @param stratify_linkage Split Class by linkage. Length and unsaturation sets
+#' remain pooled. Stratified trends are faceted by class and linkage.
 plot_chain_distribution <- function(de_results, contrast = NULL,
-                                    measure = "logFC") {
+                                    measure = "logFC",
+  db_convention=c("shorthand","chain_cc"), stratify_linkage=FALSE) {
+  db_convention <- match.arg(db_convention)
   if (measure=="Adj.P.Val") measure <- "adj.P.Val"
   if (is.null(contrast)) {
     use_contrast <- de_results$contrast[[1]]
@@ -171,6 +177,7 @@ plot_chain_distribution <- function(de_results, contrast = NULL,
   fields <- c("Class","total_cl","total_cs","istd")
   if (!all(fields %in% names(de_results))) stop("Missing differential annotations")
   de_results <- de_results %>% filter(!istd, contrast==use_contrast)
+  de_results <- .composition_view(de_results,db_convention,stratify_linkage)
   incomplete <- !stats::complete.cases(de_results[fields])
   if (any(incomplete)) warning("Omitting ",sum(incomplete)," unannotated rows from composition plot")
   de_results <- de_results[!incomplete,,drop=FALSE]
@@ -184,7 +191,7 @@ plot_chain_distribution <- function(de_results, contrast = NULL,
 
   p <- ggplot(de_results, aes(total_cs, total_cl, fill = !!measure)) + geom_tile(colour="white",linewidth=.22) +
     facet_wrap(~Class,scales="free_y") +
-    xlab("Total chain unsaturation") + ylab("Total chain length") +
+    xlab(.db_label(db_convention)) + ylab("Total chain length") +
     (if(as_name(measure)=="logFC") scale_fill_gradient2(low=.style()$low,mid="#F2F1EC",high=.style()$high,midpoint=0,name="Mean log2 FC") else
       scale_fill_gradient(low="#F1F4F6",high=.style()$low,name=paste("Mean",as_name(measure)))) +
     labs(caption="Numbers indicate multiple features per cell. Length labels vary by panel.") +
@@ -213,22 +220,40 @@ plot_chain_distribution <- function(de_results, contrast = NULL,
 #'   measure = "Area"
 #' )
 #' plot_trend(de_results, "length")
-plot_trend <- function(de_results, annotation = c("length", "unsat")) {
+#' @param db_convention Use shorthand counts (default) or chain C=C including
+#' vinyl bonds. Unknown counts are omitted from unsaturation groups.
+#' @param stratify_linkage Split Class by linkage. Length and unsaturation sets
+#' remain pooled. Stratified trends are faceted by class and linkage.
+plot_trend <- function(de_results, annotation = c("length", "unsat"),
+  db_convention=c("shorthand","chain_cc"), stratify_linkage=FALSE) {
+  db_convention <- match.arg(db_convention)
+  if("istd" %in% names(de_results)) de_results <- de_results[!de_results$istd,,drop=FALSE]
+  de_results <- .composition_view(de_results,db_convention,stratify_linkage)
   annotation <- match.arg(annotation)
   x <- rlang::sym(ifelse(annotation == "length", "total_cl", "total_cs"))
   x_lab <- ifelse(
-    annotation == "length", "Total chain length", "Total unsaturated bonds"
+    annotation == "length", "Total chain length", .db_label(db_convention)
   )
   x_breaks <- if (annotation == "length") seq(10, 80, 2) else seq(0, 12, 1)
 
 
+  column <- rlang::as_string(x)
+  de_results <- de_results[is.finite(de_results[[column]]) & is.finite(de_results$logFC),,drop=FALSE]
+  if(!nrow(de_results)) stop("No finite observations for trend")
+  groups <- if(stratify_linkage) interaction(de_results$Class,de_results$contrast,drop=TRUE) else de_results$contrast
+  enough <- stats::ave(de_results[[column]],groups,FUN=function(v) length(unique(v))) >= 6
+  enough[is.na(enough)] <- FALSE
   p <- ggplot(de_results, aes(!!x, logFC, color = contrast)) +
     geom_hline(color = "#84959F", yintercept = 0, lty = 2,linewidth=.32) +
-    geom_smooth(aes(fill=contrast),alpha = 0.14,linewidth=.95) +
+    geom_smooth(aes(fill=contrast),data=de_results[enough,,drop=FALSE],alpha = 0.14,linewidth=.95) +
     labs(x = x_lab, y = "log2 fold change",colour=NULL,fill=NULL) +
     scale_x_continuous(breaks = x_breaks) +
     theme(legend.position = "bottom")
-  .display_plot(.series(p,"contrast",c("colour","fill")),"Lipid abundance trend",subtitle="Smoothed log2 fold change with 95% confidence band")
+  if(stratify_linkage) p <- p + facet_wrap(~Class)
+  if(stratify_linkage || any(!enough)) p <- p + geom_point(alpha=.55)
+  caption <- if(all(enough)) "Smoothed log2 fold change with 95% confidence band" else
+    "Groups with fewer than six distinct x values show observations only"
+  .display_plot(.series(p,"contrast",c("colour","fill")),"Lipid abundance trend",subtitle=caption)
 }
 
 #' Informative plots to investigate individual lipid molecules

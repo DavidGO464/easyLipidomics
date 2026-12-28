@@ -12,7 +12,7 @@
   audit <- data.frame(contrast=character(),Molecule=character(),n=integer(),
     min_logFC=numeric(),max_logFC=numeric(),opposite=logical(),abs_tie=logical(),
     resolved=numeric(),strategy=character())
-  keep <- unique(c(keys,"Class","total_cl","total_cs","istd","status",.lm_fields,rank.by))
+  keep <- unique(c(keys,"Class","total_cl","total_cs","istd","status",.lm_fields,.composition_fields,rank.by))
   x <- x[intersect(keep,names(x))]
   if(!any(repeated)) return(list(data=x,audit=audit))
   if(method=="error") stop("Resolve duplicate molecules within each contrast before enrichment or choose duplicates explicitly")

@@ -1,4 +1,4 @@
-# easyLipidomics 1.6.1 | Run in a fresh R session after installation.
+# easyLipidomics 1.7.0 | Run in a fresh R session after installation.
 
 # 1. Installation and first plot
 library(easyLipidomics)
@@ -57,6 +57,16 @@ print(ann[, c("Molecule", "Class", "total_carbons", "total_double_bonds",
               "Category", "Main_class", "Subclass_code")])
 print(lipid_report(ids, "pending"))
 
+# 4. Interpreting names and chemical resolution
+panel <- c("PC P-16:0/14:0", "PE(P-34:1)", "PE O-36:5", "PC 34:1p")
+ann <- annotate_lipids(panel, "ignore", detailed = TRUE)
+ann[, c("Molecule", "linkage_type", "db_shorthand", "db_vinyl", "db_chain_cc")]
+lipid_report(panel, "requires_review")
+if (requireNamespace("rgoslin", quietly = TRUE)) {
+  audit <- annotate_lipids(panel, "ignore", TRUE, engine = "consensus")
+  print(audit[, c("Molecule", "comparison", "native_db", "goslin_name", "goslin_db")])
+}
+
 # 5. Normalize once and document the reference
 exclude <- s$group %in% c("QC", "blank")
 d <- normalize_pqn(s, exclude = exclude, log = TRUE)
@@ -113,6 +123,20 @@ print(head(en[, c("set", "size", "NES", "padj")]))
 print(attr(en, "duplicate_report"))
 sets_plot <- plot_enrichment(attr(en, "ranked_data"), significant_lipidsets(en))
 print(sets_plot)
+
+# 8. Test lipid sets with a declared background
+ids <- c("PC P-16:0/14:0", "PC P-18:0/14:0", "PC 34:0", "PC 36:0",
+         "PE 34:1", "PE 36:1", "PE 38:2", "PE 40:2")
+demo_de <- as.data.frame(annotate_lipids(ids, detailed = TRUE))
+demo_de$contrast <- "Demo"
+demo_de$logFC <- c(4, 3, -3, -4, 1, -2, 2, -1)
+set.seed(43)
+demo_en <- lsea(demo_de, db_convention = "chain_cc", stratify_linkage = TRUE,
+                BPPARAM = BiocParallel::SerialParam())
+attr(demo_en, "sets")[c("Class_PC P-", "total_cs_1")]
+plot_enrichment(attr(demo_en, "ranked_data"), significant_lipidsets(demo_en), "unsat")
+plot_chain_distribution(demo_de, db_convention = "chain_cc", stratify_linkage = TRUE)
+plot_trend(demo_de, "unsat", db_convention = "chain_cc", stratify_linkage = TRUE)
 
 # 9. Explore variation and evaluate supervised models
 groups <- c("HighFat_water", "NormalDiet_water")

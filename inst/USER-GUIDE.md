@@ -1,6 +1,6 @@
-# easyLipidomics 1.6.1 | User manual
+# easyLipidomics 1.7.0 | User manual
 
-[Project](https://github.com/DavidGO464/easyLipidomics) · [Release files](https://github.com/DavidGO464/easyLipidomics/releases/tag/v1.6.1) · [Report a problem](https://github.com/DavidGO464/easyLipidomics/issues)
+[Project](https://github.com/DavidGO464/easyLipidomics) · [Release files](https://github.com/DavidGO464/easyLipidomics/releases/tag/v1.7.0) · [Report a problem](https://github.com/DavidGO464/easyLipidomics/issues)
 
 **What you will learn.** Starting from three Skyline files, identify measurements that need review, compare two diet groups, test lipid sets and export a reproducible analysis. Separate examples cover intensity matrices, standard normalization, missing values and supervised validation. The examples illustrate analysis decisions on bundled data. They do not establish that a method works best for other experiments.
 
@@ -12,11 +12,11 @@ Use a current release of R with its matching Bioconductor release. Run the follo
 
 ~~~text
 install.packages(c("BiocManager", "remotes"))
-BiocManager::install("DavidGO464/easyLipidomics@v1.6.1", ask = FALSE, update = FALSE)
+BiocManager::install("DavidGO464/easyLipidomics@v1.7.0", ask = FALSE, update = FALSE)
 BiocManager::install(c("ggrepel", "plotly", "withr", "missForest"), update = FALSE)
 ~~~
 
-The third line installs optional features. To use the downloaded R archive with dependencies in place, run `install.packages(file.choose(), repos = NULL, type = "source")` and select easyLipidomics_1.6.1.tar.gz. Use the README for the full dependency list. Start a fresh R session without lipidr or earlier development builds. They register the same S4 class.
+The third line installs optional features. To use the downloaded R archive with dependencies in place, run `install.packages(file.choose(), repos = NULL, type = "source")` and select easyLipidomics_1.7.0.tar.gz. Use the README for the full dependency list. Start a fresh R session without lipidr or earlier development builds. They register the same S4 class.
 
 ~~~r
 library(easyLipidomics)
@@ -130,6 +130,32 @@ print(lipid_report(ids, "pending"))
 | PC O-30:0 | The mapping leaves the specific subclass unresolved. |
 
 Inspect original_name, proposed_name, reason and class_conflict before editing. For approved proposals, pass exact original names to `standardize_lipids(x, approve = ...)`. Use `non_parsed_molecules()` to inspect parsing failures and `update_molecule_names()` for curated corrections. Review before calling `remove_non_parsed_molecules()`. A name that parses can still be wrong. LIPID MAPS labels come from a partial local mapping. No spectrum or structural identity is confirmed by a name match.
+
+### Choosing an annotation engine and double-bond convention
+
+Native parsing is the default. For a second interpretation, install the optional Bioconductor package with `BiocManager::install("rgoslin")`. Choose `engine = "rgoslin"` to project the external normalized name into the supported easyLipidomics schema, or `engine = "consensus"` to compare both readings of the input. Neither setting changes stored experiment annotations. With an experiment, use `detailed = TRUE`. The current Molecule is parsed, while original_name and recorded standard flags are retained.
+
+~~~r
+panel <- c("PC P-16:0/14:0", "PE(P-34:1)", "PE O-36:5", "PC 34:1p")
+ann <- annotate_lipids(panel, "ignore", detailed = TRUE)
+ann[, c("Molecule", "linkage_type", "db_shorthand", "db_vinyl", "db_chain_cc")]
+lipid_report(panel, "requires_review")
+if (requireNamespace("rgoslin", quietly = TRUE)) {
+  audit <- annotate_lipids(panel, "ignore", TRUE, engine = "consensus")
+  print(audit[, c("Molecule", "comparison", "native_db", "goslin_name", "goslin_db")])
+}
+~~~
+
+| Input | Shorthand | Vinyl | Chain C=C | Interpretation |
+|---|---:|---:|---:|---|
+| PC P-16:0/14:0 | 0 | 1 | 1 | P- encodes one vinyl bond separately. |
+| PE(P-34:1) | 1 | 1 | 2 | A sum cannot identify the individual chains. |
+| PE O-36:5 | 5 | NA | 5 | The sum includes any vinyl contribution. The ether type needs review. |
+| PC 34:1p | 1 | NA | NA | Verify the vendor suffix before analysis. |
+
+The legacy total_cs and total_double_bonds retain shorthand counts. Chain C=C includes reported sphingoid-base unsaturation. It excludes sterol and headgroup bonds and cannot isolate fatty acyl unsaturation. Unknown or modified structures can return NA. See the [shorthand recommendations](https://pmc.ncbi.nlm.nih.gov/articles/PMC7328668/).
+
+Inspect comparison for agreement, convention_harmonized, native_only, rgoslin_only, conflict or unresolved. Agreement concerns composition, including comparable chain lists. It does not establish positional or stereochemical identity. A supported single-engine result is retained for review in consensus mode. Disagreements and unsupported projections leave analytical totals missing. Inspect goslin_name, goslin_db, goslin_mass, goslin_formula, goslin_level, goslin_version and goslin_message. External mass and formula are parser outputs. Do not substitute them for measured m/z. Review requires_review before using any result. Save the original labels and approval decisions.
 
 ## 5. Normalize once and document the reference
 
@@ -253,6 +279,27 @@ For two identical names with logFC values −3 and +1 in one contrast, these are
 These strategies summarize signed rankings. They do not recompute adjusted probabilities or resolve conflicting annotations. Opposing signs deserve review. Exact repeats differ from possible overlap between a sum composition and a chain assignment. Use `allow_overlap = TRUE` only when distinct measurements have been verified. Record that decision.
 
 Omitting nperm uses multilevel fgsea. Passing `nperm = 10000` explicitly selects the simple permutation algorithm. A method change can alter estimates. Choose it before inspecting results. Raw or adjusted P values have no effect direction and larger values rank first.
+
+### Changing the grouping
+
+The defaults pool linkage types within Class and use shorthand counts. To count vinyl bonds and split the class sets, use the following example. The eight log fold changes are artificial and illustrate membership only.
+
+~~~r
+ids <- c("PC P-16:0/14:0", "PC P-18:0/14:0", "PC 34:0", "PC 36:0",
+         "PE 34:1", "PE 36:1", "PE 38:2", "PE 40:2")
+demo_de <- as.data.frame(annotate_lipids(ids, detailed = TRUE))
+demo_de$contrast <- "Demo"
+demo_de$logFC <- c(4, 3, -3, -4, 1, -2, 2, -1)
+set.seed(43)
+demo_en <- lsea(demo_de, db_convention = "chain_cc", stratify_linkage = TRUE,
+                BPPARAM = BiocParallel::SerialParam())
+attr(demo_en, "sets")[c("Class_PC P-", "total_cs_1")]
+plot_enrichment(attr(demo_en, "ranked_data"), significant_lipidsets(demo_en), "unsat")
+plot_chain_distribution(demo_de, db_convention = "chain_cc", stratify_linkage = TRUE)
+plot_trend(demo_de, "unsat", db_convention = "chain_cc", stratify_linkage = TRUE)
+~~~
+
+The first set has two members and the second has four. The same options work in gen_lipidsets. Class labels split into unmarked, P-, O- and unresolved ether groups where applicable. Length and unsaturation sets remain pooled. The selected count occupies total_cs in ranked_data only. Inspect db_shorthand and the untouched de.results attribute. Unknown counts omit a feature from unsaturation sets while retaining it in the ranking. Splitting can drop groups below min_size and change multiplicity adjustment. Specify the convention before testing. Use the corresponding ranked_data for plotting resolved duplicates. Small trend panels with fewer than six distinct x values display points only.
 
 ## 9. Explore variation and evaluate supervised models
 

@@ -36,6 +36,10 @@
   # Expand parenthesized ether names for parsing, keeping the measured identifier.
   text <- sub("^((plasmenyl|plasmanyl)(PC|PE)) *\\( *([0-9].*)\\)$","\\1 \\4",text)
   copy <- .parse_copy(.dialect(text))
+  # Parse the backbone separately for additional single-ether classes.
+  # All chain checks still use the original notation, including P-/O-.
+  extra <- grepl("^(LPC|LPE|LPG|LPI|LPS|LPA|PG|PI|PS|PA|DG|TG) [OP]-[0-9]",copy)
+  copy[extra] <- sub(" [OP]-"," ",copy[extra])
   copy[suffix] <- sub("[po]$","",copy[suffix])
   copy[!nzchar(copy)] <- "?"
   z <- .legacy_annotation(unique(copy),"ignore")
@@ -44,6 +48,7 @@
   z$clean_name <- as.character(z$clean_name)
   z$clean_name[!nzchar(raw)] <- u[!nzchar(raw)]
   z <- .detail_annotation(z,text,suffix)
+  z$clean_name[extra] <- text[extra]
   if (any(pair)) {
     left <- .dialect(sub(" *[|;].*$","",raw[pair]))
     expected <- paste(z$subclass[pair],paste0(z$total_cl[pair],":",z$total_cs[pair]))
@@ -138,6 +143,8 @@
   z$linkage[grepl("^plasmenyl(PC|PE) +[0-9]",raw)] <- "P-"
   z$linkage[grepl("^plasmanyl(PC|PE) +[0-9]",raw)] <- "O-"
   z$suffix <- ifelse(suffix,sub(".*([po])$","\\1",raw),NA_character_)
+  z$linkage[is.na(z$linkage) & family %in% c("PC","PE") & z$class_stub %in% c("PCP","PEP")] <- "P-"
+  z$linkage[is.na(z$linkage) & family %in% c("PC","PE") & z$class_stub %in% c("PCO","PEO")] <- "O-"
   z$separator <- ifelse(grepl("_",raw,fixed=TRUE),"_",
     ifelse(grepl("/",raw,fixed=TRUE),"/",NA_character_))
   z$istd_source <- rep("package rule",nrow(z))
@@ -148,6 +155,10 @@
     count>4L | active>cap | (count>cap & !vacancy) |
     (count>1 & active!=cap) | carbons!=z$total_cl | db!=z$total_cs |
     grepl("[?|]",raw) | z$ambig
+  ether <- !is.na(z$linkage)
+  bad <- bad | (ether & (!z$linkage %in% c("P-","O-") |
+    !family %in% c("PC","LPC","PE","LPE","PG","LPG","PI","LPI","PS","LPS","PA","LPA","DG","TG") |
+    grepl("[/_][OP]-",raw) | grepl("[OP]-0:",raw)))
   bad[is.na(bad)] <- TRUE
   z$resolution <- ifelse(bad,"unresolved",ifelse(count==1 & cap>1,"sum","chains"))
   z$status <- ifelse(bad,"review",ifelse(suffix,"partial","parsed"))
@@ -187,7 +198,7 @@
   flag <- rep(FALSE,nrow(z))
   idx <- which(z$status!="review" & !z$istd)
   if (length(idx)<2) return(flag)
-  key <- paste(z$subclass,z$total_cl,z$total_cs,z$suffix)
+  key <- paste(z$subclass,z$linkage,z$total_cl,z$total_cs,z$suffix)
   groups <- split(idx,key[idx])
   for (ii in groups[lengths(groups)>1]) {
     if (any(z$resolution[ii]=="sum")) {

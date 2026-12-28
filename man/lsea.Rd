@@ -14,7 +14,9 @@ lsea(
   ...,
   allow_overlap = FALSE,
   duplicates = "error",
-  collections = c("Class", "total_cl", "total_cs")
+  collections = c("Class", "total_cl", "total_cs"),
+  db_convention = c("shorthand", "chain_cc"),
+  stratify_linkage = FALSE
 )
 
 significant_lipidsets(enrich.results, p.cutoff = 0.05, size.cutoff = 2)
@@ -25,7 +27,9 @@ plot_enrichment(
   de.results,
   significant.sets,
   annotation = c("class", "length", "unsat", "Category", "Main_class", "Subclass"),
-  measure = "logFC"
+  measure = "logFC",
+  db_convention = c("shorthand", "chain_cc"),
+  stratify_linkage = FALSE
 )
 }
 \arguments{
@@ -56,6 +60,12 @@ Opposite signs trigger a warning. The input table remains unchanged.}
 \item{collections}{Character vector of set families. The default is Class,
 total_cl and total_cs. Optional Category, Main_class and Subclass use full
 names. Unassigned labels do not form sets but remain in the ranking.}
+
+\item{db_convention}{Use shorthand counts (default) or chain C=C including
+vinyl bonds. Unknown counts are omitted from unsaturation groups.}
+
+\item{stratify_linkage}{Split Class by linkage. Length and unsaturation sets
+remain pooled. Stratified trends are faceted by class and linkage.}
 
 \item{enrich.results}{Output of \code{\link[=lsea]{lsea()}}.}
 

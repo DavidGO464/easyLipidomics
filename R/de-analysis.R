@@ -164,7 +164,7 @@ de_design <- function(data, design, ..., coef = NULL, measure = "Area") {
   top <- to_df(data, dim = "row") %>%
     select(
       one_of("Molecule", "Class", "total_cl", "total_cs", "istd", dimname_x),
-      dplyr::any_of(c(.name_fields,"subclass","resolution","status","possible_overlap","adduct","linkage"))
+      dplyr::any_of(c(.composition_fields,.name_fields,"subclass","resolution","status","possible_overlap","adduct","linkage"))
     ) %>%
     .left_join_silent(top)
   if (nrow(top)!=nrow(data)*length(coef) || anyNA(top$contrast) ||

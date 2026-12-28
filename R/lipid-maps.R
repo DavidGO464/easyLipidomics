@@ -55,7 +55,7 @@
   z$LM_subclass_code <- sub
   z$LM_level <- ifelse(is.na(code),"unassigned",ifelse(is.na(sub),"main_class","subclass"))
   z$LM_source <- rep("LIPID MAPS",nrow(z))
-  z$LM_mapping_version <- rep("local-1.1",nrow(z))
+  z$LM_mapping_version <- rep("local-1.2",nrow(z))
   z$Category <- z$LM_category
   z$Main_class <- z$LM_main_class
   z$Subclass <- z$LM_subclass
@@ -64,7 +64,7 @@
   z$Subclass_code <- z$LM_subclass_code
   z$total_carbons <- z$total_cl
   z$total_double_bonds <- z$total_cs
-  z$linkage_name <- unname(c("P-"="Plasmenyl","O-"="Plasmanyl")[z$linkage])
+  z <- .composition(z)
   first <- c("Molecule",.name_fields,"clean_name","Class",.lm_names,"total_carbons","total_double_bonds",
     "linkage_name",.lm_codes,"total_cl","total_cs",paste0("chain",1:4),
     "resolution","status","possible_overlap","LM_level")
@@ -78,7 +78,7 @@
 
 # Also handle experiments saved by older releases.
 .with_lm <- function(x) {
-  missing <- setdiff(.lm_fields,names(x))
+  missing <- setdiff(c(.lm_fields,.composition_fields),names(x))
   if (length(missing) && nrow(x)) {
     a <- annotate_lipids(x$Molecule,"ignore",TRUE)
     for (k in missing) x[[k]] <- a[[k]]

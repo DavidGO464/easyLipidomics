@@ -9,7 +9,8 @@
 lipid_report(
   data,
   status = c("all", "standard", "standardized", "review", "unrecognized", "duplicates",
-    "overlap", "pending")
+    "overlap", "pending", "requires_review"),
+  engine = c("native", "rgoslin", "consensus")
 )
 
 check_lipid_data(data, measure = "Area", group_col = NULL)
@@ -21,6 +22,8 @@ processing_history(data, detailed = FALSE)
 
 \item{status}{Filter on name status, pending (review and unrecognized),
 duplicates (repeated standardized names) or overlap (possible structural overlap).}
+
+\item{engine}{Annotation engine for lipid_report. See \code{\link[=annotate_lipids]{annotate_lipids()}}.}
 
 \item{measure}{Assay to check.}
 

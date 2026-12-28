@@ -1,6 +1,6 @@
 Package: easyLipidomics
 Title: Lipidomics Data Analysis with easyLipidomics
-Version: 1.6.1
+Version: 1.7.0
 Authors@R: c(
     person("David", "Guardamino Ojeda",
            role = c("aut", "cre"),
@@ -31,7 +31,7 @@ License: file LICENSE
 License_is_FOSS: yes
 Copyright: 2019 Ahmed Mohamed (original lipidr code), 2026 David Guardamino
     Ojeda (original contributions to easyLipidomics)
-Suggests: missForest (>= 1.6.1), withr, ggrepel, plotly, BiocParallel,
+Suggests: rgoslin (>= 1.12.0), missForest (>= 1.6.1), withr, ggrepel, plotly, BiocParallel,
         testthat
 biocViews: Lipidomics, MassSpectrometry, Normalization, QualityControl,
         Visualization

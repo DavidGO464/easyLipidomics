@@ -52,9 +52,15 @@
 #'   de_results,
 #'   rank.by = "logFC", min_size = 4, BPPARAM = BiocParallel::SerialParam()
 #' )
+#' @param db_convention Use shorthand counts (default) or chain C=C including
+#' vinyl bonds. Unknown counts are omitted from unsaturation groups.
+#' @param stratify_linkage Split Class by linkage. Length and unsaturation sets
+#' remain pooled. Stratified trends are faceted by class and linkage.
 lsea <- function(de.results,
   rank.by = c("logFC", "P.Value", "adj.P.Val"), min_size = 2, ..., allow_overlap = FALSE,
-  duplicates = "error", collections = c("Class","total_cl","total_cs")) {
+  duplicates = "error", collections = c("Class","total_cl","total_cs"),
+  db_convention=c("shorthand","chain_cc"), stratify_linkage=FALSE) {
+  db_convention <- match.arg(db_convention)
   if (!is.character(duplicates) || length(duplicates)!=1 ||
       !duplicates %in% c("error","max","max_abs","mean","median"))
     stop("Invalid duplicates strategy")
@@ -69,7 +75,7 @@ lsea <- function(de.results,
   de.results <- as.data.frame(de.results)
   if(any(collections %in% .lm_names)) de.results <- .with_lm(de.results)
   annotations <- unique(de.results[unique(c("Molecule","Class","total_cl","total_cs","istd",
-                                            intersect(.lm_names,names(de.results))))])
+                                            intersect(c(.lm_names,.composition_fields),names(de.results))))])
   if (anyDuplicated(annotations$Molecule))
     stop("Conflicting molecule annotations across rows")
   de.results <- de.results[!de.results$istd,,drop=FALSE]
@@ -96,6 +102,7 @@ lsea <- function(de.results,
   if (any(lengths(overlap)>0) && !allow_overlap)
     stop("Review possible overlap before LSEA. Resolve or explicitly set allow_overlap=TRUE: ",
          paste(utils::head(unique(unlist(overlap)),8),collapse=", "))
+  de.results <- .composition_view(de.results,db_convention,stratify_linkage)
   sets <- gen_lipidsets(de.results,min_size,collections)
   if (!length(sets)) stop("Unable to generate lipid sets, possibly because of missing annotations.")
   de.results <- arrange(de.results, contrast, Molecule)
@@ -121,6 +128,8 @@ lsea <- function(de.results,
   attr(res, "de.results") <- original
   attr(res, "duplicates") <- duplicates
   attr(res, "duplicate_report") <- resolved$audit
+  attr(res,"db_convention") <- db_convention
+  attr(res,"stratify_linkage") <- stratify_linkage
   attr(res, "ranked_data") <- de.results
   attr(res, "collections") <- collections
   attr(res, "rank.by") <- rank.by
@@ -155,9 +164,15 @@ significant_lipidsets <- function(enrich.results, p.cutoff = 0.05,
   if (!is.numeric(p.cutoff) || length(p.cutoff)!=1L || !is.finite(p.cutoff) ||
       p.cutoff<0 || p.cutoff>1) stop("Invalid p.cutoff")
   .valid_size(size.cutoff)
-  enrich.results %>%
+  out <- enrich.results %>%
     filter(padj < p.cutoff, size >= size.cutoff) %>%
     (function(x) split(x$set, x$contrast))
+  if(identical(attr(enrich.results,"db_convention"),"chain_cc") || isTRUE(attr(enrich.results,"stratify_linkage"))) {
+    attr(out,"db_convention") <- attr(enrich.results,"db_convention")
+    attr(out,"stratify_linkage") <- attr(enrich.results,"stratify_linkage")
+    attr(out,"ranked_data") <- attr(enrich.results,"ranked_data")
+  }
+  out
 }
 
 
@@ -186,12 +201,39 @@ plot_class_enrichment <- function(de.results, significant.sets,
 #' @examples
 #' plot_enrichment(de_results, sig_lipidsets, annotation="class")
 #' plot_enrichment(de_results, sig_lipidsets, annotation="length")
+#' @param db_convention Use shorthand counts (default) or chain C=C including
+#' vinyl bonds. Unknown counts are omitted from unsaturation groups.
+#' @param stratify_linkage Split Class by linkage. Length and unsaturation sets
+#' remain pooled. Stratified trends are faceted by class and linkage.
 plot_enrichment <- function(de.results, significant.sets,
-  annotation=c("class", "length", "unsat", "Category", "Main_class", "Subclass"), measure = "logFC") {
-  annotation <- match.arg(annotation)
+  annotation=c("class", "length", "unsat", "Category", "Main_class", "Subclass"), measure = "logFC",
+  db_convention=c("shorthand","chain_cc"), stratify_linkage=FALSE) {
   if (measure=="Adj.P.Val") measure <- "adj.P.Val"
+  saved <- attr(significant.sets,"ranked_data")
+  if(!is.null(saved)) {
+    if((!missing(db_convention) && match.arg(db_convention)!=attr(significant.sets,"db_convention")) ||
+       (!missing(stratify_linkage) && stratify_linkage!=attr(significant.sets,"stratify_linkage")))
+      stop("Plot options disagree with enrichment")
+    db_convention <- attr(significant.sets,"db_convention")
+    if(!measure %in% names(saved)) stop("Plot the measure used for ranking")
+    keys <- c("contrast","Molecule",measure)
+    supplied <- as.data.frame(de.results)
+    if("istd" %in% names(supplied)) supplied <- supplied[!supplied$istd,,drop=FALSE]
+    if(!all(keys %in% names(supplied)) || nrow(supplied)!=nrow(saved) ||
+       nrow(merge(supplied[keys],saved[keys],by=keys))!=nrow(saved))
+      stop("Supply the ranked_data from the same enrichment result")
+    de.results <- saved
+  } else {
+    db_convention <- match.arg(db_convention)
+    de.results <- .composition_view(de.results,db_convention,stratify_linkage)
+  }
+  annotation <- match.arg(annotation)
   collection <- c(class="Class", length="total_cl", unsat="total_cs",Category="Category",Main_class="Main_class",Subclass="Subclass")[[annotation]]
   x_label <- c(class="Lipid Class", length="Total Chain Length", unsat="Total Chain Unsaturation",Category="Category",Main_class="Main class",Subclass="Subclass")[[annotation]]
+  if(annotation=="unsat") {
+    x_label <- .db_label(db_convention)
+    de.results <- de.results[!is.na(de.results$total_cs),,drop=FALSE]
+  }
   if(annotation %in% .lm_names) {
     de.results <- .with_lm(de.results)
     de.results <- de.results[!is.na(de.results[[collection]]),,drop=FALSE]
@@ -259,7 +301,13 @@ plot_enrichment <- function(de.results, significant.sets,
 #' data(data_normalized)
 #' molecules <- rowData(data_normalized)$Molecule
 #' gen_lipidsets(molecules)
-gen_lipidsets <- function(molecules, min_size=2, collections=c("Class","total_cl","total_cs")) {
+#' @param db_convention Use shorthand counts (default) or chain C=C including
+#' vinyl bonds. Unknown counts are omitted from unsaturation groups.
+#' @param stratify_linkage Split Class by linkage. Length and unsaturation sets
+#' remain pooled. Stratified trends are faceted by class and linkage.
+gen_lipidsets <- function(molecules, min_size=2, collections=c("Class","total_cl","total_cs"),
+  db_convention=c("shorthand","chain_cc"), stratify_linkage=FALSE) {
+  db_convention <- match.arg(db_convention)
   collections <- .collections(collections)
   .valid_size(min_size)
   if (is.data.frame(molecules) &&
@@ -272,6 +320,7 @@ gen_lipidsets <- function(molecules, min_size=2, collections=c("Class","total_cl
   if (!'istd' %in% names(df)) stop('Missing istd column')
   if (!is.logical(df$istd) || anyNA(df$istd)) stop("Invalid standard flags")
   if(any(collections %in% .lm_names)) df <- .with_lm(df)
+  df <- .composition_view(df,db_convention,stratify_linkage)
   ann <- unique(as.data.frame(df)[unique(c("Molecule","Class","total_cl","total_cs","istd",collections))])
   if (anyDuplicated(ann$Molecule)) stop("Conflicting molecule annotations across rows")
   if ("status" %in% names(df) && any(!df$istd & !df$status %in% "parsed"))

@@ -2,7 +2,7 @@
 
 [Return to the package](../README.md) · [Download the R script](https://raw.githubusercontent.com/DavidGO464/easyLipidomics/main/gallery/all-plots.R) · [User manual](../inst/USER-GUIDE.md)
 
-Run [all-plots.R](all-plots.R) in a fresh R session with easyLipidomics 1.6.1. Use **Source** in RStudio. The script uses bundled data and creates a new directory under `getwd()` with a PDF, individual PNGs, analysis objects, session details and CSV tables. Type `names(plots)` to see the available figures, then `print(plots$opls_scores)` to reopen one.
+Run [all-plots.R](all-plots.R) in a fresh R session with easyLipidomics 1.7.0. Use **Source** in RStudio. The script uses bundled data and creates a new directory under `getwd()` with a PDF, individual PNGs, analysis objects, session details and CSV tables. Type `names(plots)` to see the available figures, then `print(plots$opls_scores)` to reopen one.
 
 The numbers below match PDF pages. Figures are grouped by topic. Select a figure to see it at full resolution. Plots 5 and 45–48 use ggplot2 to show intermediate calculations or model outputs. The other plots use the package's plotting functions.
 

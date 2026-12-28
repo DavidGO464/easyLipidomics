@@ -7,7 +7,8 @@
 annotate_lipids(
   molecules,
   no_match = c("warn", "remove", "ignore"),
-  detailed = FALSE
+  detailed = FALSE,
+  engine = c("native", "rgoslin", "consensus")
 )
 }
 \arguments{
@@ -29,6 +30,9 @@ A sum followed by a pipe or semicolon and an explicit class and chain list
 must agree in class and totals. possible_overlap flags mixed resolution or
 equivalent chain lists within the same class and composition for review.
 It never merges rows. A missing chain is not inferred from the total.}
+
+\item{engine}{Native by default. Optional rgoslin reads the unchanged input.
+Consensus compares both results independently. Install rgoslin via BiocManager.}
 }
 \value{
 A data.frame with lipid annotations as columns. Input lipid names
@@ -53,7 +57,16 @@ Category, Main_class and Subclass show full English names.
 Category_code, Main_class_code and Subclass_code preserve identifiers.
 total_carbons and total_double_bonds mirror total_cl and total_cs.
 The implicit vinyl bond in P- is not added to the shorthand count.
-linkage_name expands explicit P- and O- prefixes. Lowercase subclass
+db_shorthand preserves the reported number. db_vinyl counts known vinyl
+ether bonds. db_chain_cc is an inferred count for supported simple chains,
+excluding the headgroup and sterol scaffold. Unknown counts are NA.
+An O- sum can represent an unresolved ether. Inspect linkage_type,
+linkage_confidence, structural_resolution, db_interpretation and requires_review.
+Non-native modes add raw rgoslin fields, including goslin_db, mass,
+formula, level and normalized name. comparison compares class, totals,
+reported linkage and comparable chains, not complete chemical identity.
+Review disagreements and engine-only results before downstream use.
+Lowercase subclass
 remains the parser abbreviation. The legacy fields
 LM_category, LM_main_class and LM_subclass and their codes are offline
 LIPID MAPS assignments. LM_level describes the deepest mapped level.

@@ -1,6 +1,6 @@
-# easyLipidomics 1.7.0 | User manual
+# easyLipidomics 1.8.0 | User manual
 
-[Project](https://github.com/DavidGO464/easyLipidomics) · [Release files](https://github.com/DavidGO464/easyLipidomics/releases/tag/v1.7.0) · [Report a problem](https://github.com/DavidGO464/easyLipidomics/issues)
+[Project](https://github.com/DavidGO464/easyLipidomics) · [Release files](https://github.com/DavidGO464/easyLipidomics/releases/tag/v1.8.0) · [Report a problem](https://github.com/DavidGO464/easyLipidomics/issues)
 
 **What you will learn.** Starting from three Skyline files, identify measurements that need review, compare two diet groups, test lipid sets and export a reproducible analysis. Separate examples cover intensity matrices, standard normalization, missing values and supervised validation. The examples illustrate analysis decisions on bundled data. They do not establish that a method works best for other experiments.
 
@@ -12,11 +12,11 @@ Use a current release of R with its matching Bioconductor release. Run the follo
 
 ~~~text
 install.packages(c("BiocManager", "remotes"))
-BiocManager::install("DavidGO464/easyLipidomics@v1.7.0", ask = FALSE, update = FALSE)
+BiocManager::install("DavidGO464/easyLipidomics@v1.8.0", ask = FALSE, update = FALSE)
 BiocManager::install(c("ggrepel", "plotly", "withr", "missForest"), update = FALSE)
 ~~~
 
-The third line installs optional features. To use the downloaded R archive with dependencies in place, run `install.packages(file.choose(), repos = NULL, type = "source")` and select easyLipidomics_1.7.0.tar.gz. Use the README for the full dependency list. Start a fresh R session without lipidr or earlier development builds. They register the same S4 class.
+The third line installs optional features. To use the downloaded R archive with dependencies in place, run `install.packages(file.choose(), repos = NULL, type = "source")` and select easyLipidomics_1.8.0.tar.gz. Use the README for the full dependency list. Start a fresh R session without lipidr or earlier development builds. They register the same S4 class.
 
 ~~~r
 library(easyLipidomics)
@@ -156,6 +156,30 @@ if (requireNamespace("rgoslin", quietly = TRUE)) {
 The legacy total_cs and total_double_bonds retain shorthand counts. Chain C=C includes reported sphingoid-base unsaturation. It excludes sterol and headgroup bonds and cannot isolate fatty acyl unsaturation. Unknown or modified structures can return NA. See the [shorthand recommendations](https://pmc.ncbi.nlm.nih.gov/articles/PMC7328668/).
 
 Inspect comparison for agreement, convention_harmonized, native_only, rgoslin_only, conflict or unresolved. Agreement concerns composition, including comparable chain lists. It does not establish positional or stereochemical identity. A supported single-engine result is retained for review in consensus mode. Disagreements and unsupported projections leave analytical totals missing. Inspect goslin_name, goslin_db, goslin_mass, goslin_formula, goslin_level, goslin_version and goslin_message. External mass and formula are parser outputs. Do not substitute them for measured m/z. Review requires_review before using any result. Save the original labels and approval decisions.
+
+## Comparing richness and relative signal in 1.8.0
+
+Use `plot_lipid_composition()` to compare shares across classes. Use `plot_lipid_bubble()` to inspect intact lipid carbon and double-bond totals within a class. These plots use the selected assay and do not run a statistical test.
+
+```r
+library(easyLipidomics)
+data(data_normalized)
+lipid_report(data_normalized, "overlap")
+plot_lipid_composition(data_normalized, metric = "both",
+  duplicates = "exclude", backtransform = TRUE)
+plot_lipid_bubble(data_normalized, metric = "both", classes = c("PC", "PE", "Cer"),
+  duplicates = "exclude", backtransform = TRUE, db_convention = "shorthand")
+```
+
+- **Richness** counts distinct retained annotations with positive signal in at least one sample of each group. A class chart gives percentages. A bubble shows a count. Compare groups with similar sampling depth. Imputation can inflate apparent richness.
+- **Relative signal** averages sample percentages. Class charts divide each class signal by all retained signal in each sample. Bubble charts divide each carbon and double-bond cell by its class total in that sample. Peak areas depend on instrument response. They do not establish molar composition.
+- **Both** uses the same features for the two metrics. In the paired bubble legend the first number is the count and the second is the percentage corresponding to that circle area. The size scales are shared across groups within each metric.
+- Use `group_col = "group"` for comparisons. The default excludes QC and blank labels in group or the selected column. Specify `exclude_groups` for other labels. Standards, partial annotations and class conflicts are removed. Audit ether assignments separately. The default requires manual resolution of repeated or overlapping labels. The example excludes every flagged row.
+- Use linear intensities. Only set `backtransform = TRUE` for verified log2 values without offsets. For incomplete data, the explicit option `missing_values = "exclude"` removes affected features from every group. Undefined signal denominators stop the calculation.
+- Class charts support `type = "donut"`, `"pie"`, `"bar"` and `"stacked"`. Choose `level = "Category"`, `"Main_class"` or `"Subclass"` for the local hierarchy. Set `top_n` to combine smaller classes into Other using the same selection in every panel. Bubble charts also accept `db_convention = "chain_cc"` for supported chain C=C counts.
+- For a plot named p, export `p$data` or use `return_data = TRUE`. With both metrics, filter on metric before summing the repeated context columns. Inspect `attr(p, "audit")` for retained samples, row exclusions and review flags. These two functions return static ggplots even in interactive mode.
+
+The installed `composition-demo.R` script uses the original linear Skyline areas. It writes four PNG files and their CSV tables into the working directory. Run it from an empty folder with `source(system.file("composition-demo.R", package="easyLipidomics"))`.
 
 ## 5. Normalize once and document the reference
 

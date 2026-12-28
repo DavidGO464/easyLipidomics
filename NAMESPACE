@@ -121,3 +121,6 @@ export(validate_mva)
 export(volcano_summary)
 export(set_lipid_theme)
 export(theme_lipid)
+
+export(plot_lipid_composition)
+export(plot_lipid_bubble)

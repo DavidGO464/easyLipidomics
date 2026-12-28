@@ -1,4 +1,4 @@
-# easyLipidomics 1.7.0 | Run in a fresh R session after installation.
+# easyLipidomics 1.8.0 | Run in a fresh R session after installation.
 
 # 1. Installation and first plot
 library(easyLipidomics)

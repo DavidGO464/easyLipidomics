@@ -1,3 +1,9 @@
+# easyLipidomics 1.8.0
+
+- Compare annotated richness and sample-level signal shares across classes or intact lipid compositions.
+- Plot groups with shared scales, export numeric tables and inspect retained samples and feature exclusions.
+- Require explicit handling of missing measurements, duplicate annotations and verified log2 inputs.
+
 # easyLipidomics 1.7.0
 
 - Expand native single-ether annotation and report shorthand, vinyl and inferred chain C=C counts separately.

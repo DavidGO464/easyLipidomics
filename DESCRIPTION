@@ -1,6 +1,6 @@
 Package: easyLipidomics
 Title: Lipidomics Data Analysis with easyLipidomics
-Version: 1.7.0
+Version: 1.8.0
 Authors@R: c(
     person("David", "Guardamino Ojeda",
            role = c("aut", "cre"),

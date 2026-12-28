@@ -1,4 +1,4 @@
-# easyLipidomics 1.7.0 | QC to OPLS-DA and enrichment
+# easyLipidomics 1.8.0 | QC to OPLS-DA and enrichment
 # In a fresh RStudio session choose File > Open File, then Source.
 # No input files needed. The example datasets ship with easyLipidomics.
 # Run sequentially. After sourcing, use names(plots), print(plots$opls_scores),
@@ -25,7 +25,7 @@ if (!requireNamespace("easyLipidomics", quietly = TRUE)) {
   options(repos = c(CRAN = "https://cloud.r-project.org"))
   for (pkg in c("BiocManager", "remotes"))
     if (!requireNamespace(pkg, quietly = TRUE)) install.packages(pkg)
-  BiocManager::install("DavidGO464/easyLipidomics@v1.7.0",
+  BiocManager::install("DavidGO464/easyLipidomics@v1.8.0",
                        update = FALSE, ask = FALSE)
 }
 suppressPackageStartupMessages({
@@ -33,7 +33,7 @@ suppressPackageStartupMessages({
   library(SummarizedExperiment)
   library(ggplot2)
 })
-if (packageVersion("easyLipidomics") < "1.7.0") stop("Install easyLipidomics 1.7.0 or later.")
+if (packageVersion("easyLipidomics") < "1.8.0") stop("Install easyLipidomics 1.8.0 or later.")
 stopifnot(is.finite(cv_limit), cv_limit > 0, logfc_cutoff >= 0, alpha > 0, alpha < 1,
           perm_n >= 1, dir.exists(out_parent))
 set.seed(seed)

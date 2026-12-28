@@ -2,7 +2,7 @@
 
 [Return to the package](../README.md) · [Download the R script](https://raw.githubusercontent.com/DavidGO464/easyLipidomics/main/gallery/all-plots.R) · [User manual](../inst/USER-GUIDE.md)
 
-Run [all-plots.R](all-plots.R) in a fresh R session with easyLipidomics 1.7.0. Use **Source** in RStudio. The script uses bundled data and creates a new directory under `getwd()` with a PDF, individual PNGs, analysis objects, session details and CSV tables. Type `names(plots)` to see the available figures, then `print(plots$opls_scores)` to reopen one.
+Run [all-plots.R](all-plots.R) in a fresh R session with easyLipidomics 1.8.0. Use **Source** in RStudio. The script uses bundled data and creates a new directory under `getwd()` with a PDF, individual PNGs, analysis objects, session details and CSV tables. Type `names(plots)` to see the available figures, then `print(plots$opls_scores)` to reopen one.
 
 The numbers below match PDF pages. Figures are grouped by topic. Select a figure to see it at full resolution. Plots 5 and 45–48 use ggplot2 to show intermediate calculations or model outputs. The other plots use the package's plotting functions.
 
@@ -321,3 +321,16 @@ Set-level adjusted P < 0.05 across six collections. Boxes show individual log2 f
 Set-level adjusted P < 0.05 across six collections. Boxes show individual log2 fold changes.
 
 [![Enrichment | Subclass](figures/43_enrichment_Subclass.png)](figures/43_enrichment_Subclass.png)
+
+
+## Richness and signal
+
+Run [composition-demo.R](../inst/composition-demo.R) separately in an empty directory to generate these four figures and their CSV tables. The example uses 44 biological samples. Each sample contributes equally to mean signal shares.
+
+![Composition by class](figures/composition.png)
+
+![Intact lipid composition and signal within three classes](figures/bubbles.png)
+
+![Class shares by group](figures/groups.png)
+
+![Within-class signal across four groups](figures/group_bubbles.png)

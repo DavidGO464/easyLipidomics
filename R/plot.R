@@ -241,7 +241,18 @@ plot_trend <- function(de_results, annotation = c("length", "unsat"),
   de_results <- de_results[is.finite(de_results[[column]]) & is.finite(de_results$logFC),,drop=FALSE]
   if(!nrow(de_results)) stop("No finite observations for trend")
   groups <- if(stratify_linkage) interaction(de_results$Class,de_results$contrast,drop=TRUE) else de_results$contrast
-  enough <- stats::ave(de_results[[column]],groups,FUN=function(v) length(unique(v))) >= 6
+  # A number of distinct values alone does not guarantee a stable local
+  # quadratic fit when many lipids share the same composition.
+  enough <- stats::ave(seq_len(nrow(de_results)),groups,FUN=function(i) {
+    v <- de_results[[column]][i]
+    if(length(unique(v))<6L) return(FALSE)
+    if(length(i)>=1000L) return(TRUE)
+    tryCatch({
+      fit <- stats::loess(y ~ v,data=data.frame(v=v,y=de_results$logFC[i]))
+      band <- stats::predict(fit,data.frame(v=seq(min(v),max(v),length.out=80)),se=TRUE)
+      all(is.finite(c(band$fit,band$se.fit))) && band$df>0
+    },warning=function(w) FALSE,error=function(e) FALSE)
+  }) == 1
   enough[is.na(enough)] <- FALSE
   p <- ggplot(de_results, aes(!!x, logFC, color = contrast)) +
     geom_hline(color = "#84959F", yintercept = 0, lty = 2,linewidth=.32) +
@@ -252,7 +263,7 @@ plot_trend <- function(de_results, annotation = c("length", "unsat"),
   if(stratify_linkage) p <- p + facet_wrap(~Class)
   if(stratify_linkage || any(!enough)) p <- p + geom_point(alpha=.55)
   caption <- if(all(enough)) "Smoothed log2 fold change with 95% confidence band" else
-    "Groups with fewer than six distinct x values show observations only"
+    "Sparse or unstable groups show observations only"
   .display_plot(.series(p,"contrast",c("colour","fill")),"Lipid abundance trend",subtitle=caption)
 }
 

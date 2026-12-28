@@ -299,7 +299,7 @@ plot_chain_distribution(demo_de, db_convention = "chain_cc", stratify_linkage = 
 plot_trend(demo_de, "unsat", db_convention = "chain_cc", stratify_linkage = TRUE)
 ~~~
 
-The first set has two members and the second has four. The same options work in gen_lipidsets. Class labels split into unmarked, P-, O- and unresolved ether groups where applicable. Length and unsaturation sets remain pooled. The selected count occupies total_cs in ranked_data only. Inspect db_shorthand and the untouched de.results attribute. Unknown counts omit a feature from unsaturation sets while retaining it in the ranking. Splitting can drop groups below min_size and change multiplicity adjustment. Specify the convention before testing. Use the corresponding ranked_data for plotting resolved duplicates. Small trend panels with fewer than six distinct x values display points only.
+The first set has two members and the second has four. The same options work in gen_lipidsets. Class labels split into unmarked, P-, O- and unresolved ether groups where applicable. Length and unsaturation sets remain pooled. The selected count occupies total_cs in ranked_data only. Inspect db_shorthand and the untouched de.results attribute. Unknown counts omit a feature from unsaturation sets while retaining it in the ranking. Splitting can drop groups below min_size and change multiplicity adjustment. Specify the convention before testing. Use the corresponding ranked_data for plotting resolved duplicates. Trend groups with fewer than six distinct x values or unstable local fits display points only.
 
 ## 9. Explore variation and evaluate supervised models
 

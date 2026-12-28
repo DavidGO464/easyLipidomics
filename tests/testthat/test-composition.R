@@ -86,3 +86,12 @@ test_that("base oxygen and vinyl constraints survive projection", {
   expect_equal(z$comparison,rep("agreement",3))
   expect_equal(z$db_chain_cc,c(0,0,1))
 })
+
+test_that("concentrated trends do not draw unstable loess curves", {
+  d <- data.frame(contrast="A",total_cs=c(rep(0,40),1:5),logFC=sin(1:45))
+  p <- plot_trend(d,"unsat")
+  expect_equal(nrow(p$layers[[2]]$data),0)
+  expect_equal(nrow(p$data),45)
+  d$total_cs <- seq_len(nrow(d))
+  expect_equal(nrow(plot_trend(d,"unsat")$layers[[2]]$data),45)
+})

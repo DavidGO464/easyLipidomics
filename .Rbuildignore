@@ -2,3 +2,4 @@
 ^\.gitignore$
 ^CITATION\.cff$
 ^CONTRIBUTING\.md$
+^gallery$

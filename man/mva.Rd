@@ -13,7 +13,8 @@ mva(
   method = c("PCA", "PCoA", "OPLS", "OPLS-DA", "PLS-DA"),
   group_col = NULL,
   groups = NULL,
-  ...
+  ...,
+  exclude = "blank"
 )
 
 plot_mva(
@@ -57,6 +58,9 @@ Imputation precedes validation. Diagnostics are exploratory.}
 \item{...}{Extra arguments to be passed to \code{\link[ropls:opls]{ropls::opls()}} for ropls models,
 ignored in other methods.}
 
+\item{exclude}{Default "blank" applies the total-signal filter. Use NULL
+to retain all samples, or specify sample IDs or a logical exclusion mask.}
+
 \item{mvaresults}{Results obtained from \code{\link[=mva]{mva()}}.}
 
 \item{components}{Which components to plot. Ignored for PCoA, OPLS and
@@ -79,6 +83,7 @@ If omitted, returns top 10 lipids.}
 \value{
 Multivariate analysis results in \code{mvaresults} object.
 The object contains the following:\itemize{
+\item preprocessing    Excluded samples and standards, missing values and input scale
 \item scores    Sample scores
 \item loadings   Feature or component loadings (not for PCoA)
 \item method   Multivariate method that was used

@@ -2,63 +2,80 @@
 % Please edit documentation in R/diagnostics.R
 \name{da_diagnostics}
 \alias{da_diagnostics}
+\alias{vip_heatmap_data}
+\alias{vip_data}
+\alias{plot_vip}
+\alias{splot_data}
+\alias{plot_splot}
+\alias{permutation_data}
+\alias{plot_permutation}
+\alias{simca_data}
+\alias{plot_perm_simca}
 \alias{datos_vip_heatmap}
 \alias{datos_vip}
-\alias{plot_vip}
 \alias{datos_splot}
-\alias{plot_splot}
 \alias{datos_perm}
-\alias{plot_permutaciones}
 \alias{datos_simca}
-\alias{plot_perm_simca}
+\alias{plot_permutaciones}
 \title{PLS-DA and OPLS-DA diagnostics}
 \usage{
-datos_vip_heatmap(modelo)
+vip_heatmap_data(model, ...)
 
-datos_vip(modelo, positivo = NULL)
+vip_data(model, positive_class = NULL, ...)
 
 plot_vip(
-  modelo,
-  positivo = NULL,
+  model,
+  positive_class = NULL,
   top = 15,
-  corte = 1,
-  tipo = c("ranking", "ortogonal", "heatmap"),
-  annotation = NULL
+  cutoff = 1,
+  type = "ranking",
+  annotation = NULL,
+  ...
 )
 
-datos_splot(modelo, positivo = NULL)
+splot_data(model, positive_class = NULL, ...)
 
-plot_splot(modelo, positivo = NULL, top = 3)
+plot_splot(model, positive_class = NULL, top = 3, ...)
 
-datos_perm(modelo)
+permutation_data(model, ...)
 
-plot_permutaciones(
-  modelo,
-  tipo = c("distribucion", "similitud", "simca"),
-  recta = c("anclada", "libre")
-)
+plot_permutation(model, type = "distribution", regression = "anchored", ...)
 
-datos_simca(modelo, recta = c("anclada", "libre"))
+simca_data(model, regression = "anchored", ...)
 
-plot_perm_simca(modelo, recta = c("anclada", "libre"))
+plot_perm_simca(model, regression = "anchored", ...)
+
+datos_vip_heatmap(model, ...)
+
+datos_vip(model, positive_class = NULL, ...)
+
+datos_splot(model, positive_class = NULL, ...)
+
+datos_perm(model, ...)
+
+datos_simca(model, regression = "anchored", ...)
+
+plot_permutaciones(model, type = "distribution", regression = "anchored", ...)
 }
 \arguments{
-\item{modelo}{Classification result from mva().}
+\item{model}{Classification result from mva().}
 
-\item{positivo}{Positive group. Defaults to the second sorted group for
+\item{...}{Previous Spanish argument names retained for compatibility.}
+
+\item{positive_class}{Positive group. Defaults to the second sorted group for
 binary models. Omit for multiclass models. OPLS-DA uses the oriented
 score and PLS-DA VIP colours reflect group means.}
 
 \item{top}{Maximum labels or rows per ranking.}
 
-\item{corte}{VIP reference line, not a filter or significance test.}
+\item{cutoff}{VIP reference line, not a filter or significance test.}
 
-\item{tipo}{VIP ranking, orthogonal comparison or heatmap. For permutations,
+\item{type}{VIP ranking, orthogonal comparison or heatmap. For permutations,
 select the null distribution, label agreement or binary SIMCA-style plot.}
 
 \item{annotation}{Optional full LIPID MAPS label or Class for VIP rows.}
 
-\item{recta}{Trend anchored at the original point or unconstrained OLS.}
+\item{regression}{Trend anchored at the original point or unconstrained OLS.}
 }
 \value{
 Data functions return data frames. Plot functions return ggplot
@@ -82,6 +99,6 @@ data(data_normalized)
 set.seed(2601)
 fit <- mva(data_normalized, method="PLS-DA", group_col="group",
            groups=c("HighFat_water","NormalDiet_water"), permI=0)
-head(datos_vip(fit))
+head(vip_data(fit))
 plot_vip(fit,top=8)
 }

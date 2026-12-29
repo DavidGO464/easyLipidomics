@@ -147,8 +147,8 @@ opls <- mva(d, method = "OPLS-DA", group_col = "group",
             groups = groups, permI = 99)
 print(plot_mva(opls, metrics = TRUE))
 print(plot_vip(opls))
-print(plot_splot(opls, positivo = groups[1]))
-print(plot_permutaciones(opls, "simca"))
+print(plot_splot(opls, positive_class = groups[1]))
+print(plot_permutation(opls, "simca"))
 
 # 9. Explore variation and evaluate supervised models
 cv <- validate_mva(s, group_col = "group", method = "PLS-DA",

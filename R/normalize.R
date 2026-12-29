@@ -136,22 +136,11 @@ normalize_istd <- function(data, measure = "Area",
   .ready(data,measure)
   if (is_normalized(data,measure)) stop(measure," is already normalized.")
   if (is_logged(data,measure)) stop("Normalization requires linear intensities")
-  .ids(colnames(data),"sample")
-  if (identical(exclude,"blank")) {
-    .check_signal(assay(data,measure))
-    exclude <- .is_blank(data,measure)
-  } else if (is.character(exclude)) {
-    .ids(exclude,"excluded sample")
-    if (!all(exclude %in% colnames(data))) stop("Unknown excluded sample")
-    exclude <- colnames(data) %in% exclude
-  }
-  if (!is.null(exclude)) {
-    if (!is.logical(exclude) || length(exclude)!=ncol(data) || anyNA(exclude))
-      stop("Use a complete logical sample mask or NULL")
-    if (!is.null(names(exclude)) && !identical(names(exclude),colnames(data)))
-      stop("Sample mask order mismatch")
-    if (all(exclude)) stop("You cannot exclude all samples.")
-    if (any(exclude)) data <- .record(data,"exclude",measure,excluded=colnames(data)[exclude])
+  if(identical(exclude,"blank")) .check_signal(assay(data,measure))
+  exclude <- .sample_exclusions(data,measure,exclude)
+  if(any(exclude)) {
+    .report_samples(colnames(data)[exclude])
+    data <- .record(data,"exclude",measure,excluded=colnames(data)[exclude])
     data <- data[,!exclude]
   }
   .check_signal(assay(data,measure))
@@ -169,4 +158,26 @@ normalize_istd <- function(data, measure = "Area",
     data <- set_logged(data,measure,TRUE)
   }
   set_normalized(data,measure,TRUE)
+}
+
+.report_samples <- function(ids) {
+  if(length(ids)) message("Excluded samples (",length(ids),"): ",paste(ids,collapse=", "))
+}
+.sample_exclusions <- function(data,measure,exclude) {
+  .ids(colnames(data),"sample")
+  if (identical(exclude,"blank")) {
+    exclude <- .is_blank(data,measure)
+  } else if (is.character(exclude)) {
+    .ids(exclude,"excluded sample")
+    if (!all(exclude %in% colnames(data))) stop("Unknown excluded sample")
+    exclude <- colnames(data) %in% exclude
+  }
+  if (!is.null(exclude)) {
+    if (!is.logical(exclude) || length(exclude)!=ncol(data) || anyNA(exclude))
+      stop("Use a complete logical sample mask or NULL")
+    if (!is.null(names(exclude)) && !identical(names(exclude),colnames(data)))
+      stop("Sample mask order mismatch")
+    if (all(exclude)) stop("You cannot exclude all samples.")
+  } else exclude <- rep(FALSE,ncol(data))
+  exclude
 }

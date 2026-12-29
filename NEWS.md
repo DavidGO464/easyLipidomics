@@ -1,3 +1,11 @@
+# easyLipidomics 1.8.1
+
+- English diagnostics retain previous function, argument and option names as aliases.
+- Report sample exclusions, standards, imputed cells and input scale. Inspect the preprocessing element of multivariate results.
+- Label integrated peak-area shares and flag multiple acquisition files.
+- Replace the inherited ellipse helper with a directly parameterized score contour.
+- Update package attribution and test Skyline import and transition summaries.
+
 # easyLipidomics 1.8.0
 
 - Compare annotated richness and sample-level signal shares across classes or intact lipid compositions.

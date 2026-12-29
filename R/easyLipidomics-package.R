@@ -25,7 +25,7 @@ NULL
 #' patterns. Plots for the visualization of enrichment results are also
 #' implemented.
 #'
-#' @author Ahmed Mohamed \email{ahmed.mohamed@@qimrberghofer.edu.au}
+#' @author David Guardamino Ojeda (maintainer), Ahmed Mohamed and Jeffrey Molendijk
 #' @name easyLipidomics-package
 #' @docType package
 #' @aliases easyLipidomics easyLipidomics-package

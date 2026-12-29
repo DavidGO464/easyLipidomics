@@ -168,25 +168,25 @@ for (key in c("pls","opls")) {
            paste(name, "| scores"), paste(contrast_note, "| Internal model metrics."))
   add_plot(paste0(key,"_loadings"), plot_mva_loadings(model, color_by="Class", top.n=5),
            paste(name, "| loadings"), "Colors indicate lipid class.")
-  add_plot(paste0(key,"_vip"), plot_vip(model, positivo=groups[1], top=15),
+  add_plot(paste0(key,"_vip"), plot_vip(model, positive_class=groups[1], top=15),
            paste(name, "| VIP ranking"), "VIP is a model importance measure, not a significance test.")
-  add_plot(paste0(key,"_heatmap"), plot_vip(model, positivo=groups[1], tipo="heatmap", top=12),
+  add_plot(paste0(key,"_heatmap"), plot_vip(model, positive_class=groups[1], type="heatmap", top=12),
            paste(name, "| VIP heatmap"), contrast_note)
-  write_table(datos_vip(model, positivo=groups[1]), paste0(key,"_VIP"))
+  write_table(vip_data(model, positive_class=groups[1]), paste0(key,"_VIP"))
   write_table(data.frame(sample=rownames(model$scores), model$scores),paste0(key,"_scores"))
   write_table(model$metrics,paste0(key,"_metrics"))
 }
-vip <- datos_vip(opls, positivo=groups[1])
-add_plot("opls_orthogonal", plot_vip(opls, positivo=groups[1], tipo="ortogonal", top=5),
+vip <- vip_data(opls, positive_class=groups[1])
+add_plot("opls_orthogonal", plot_vip(opls, positive_class=groups[1], type="orthogonal", top=5),
          "OPLS-DA | predictive and orthogonal VIP", contrast_note)
-add_plot("opls_splot", plot_splot(opls, positivo=groups[1]),
+add_plot("opls_splot", plot_splot(opls, positive_class=groups[1]),
          "OPLS-DA | S-plot", "Positive group: HighFat_water. Unit variance scaling can produce an almost straight line.")
-write_table(datos_splot(opls, positivo=groups[1]), "opls_splot")
-write_table(datos_perm(opls), "opls_permutations")
-write_table(datos_simca(opls), "opls_similarity")
-for (kind in c("distribucion","similitud","simca")) {
-  p <- if (kind == "simca") plot_perm_simca(opls) else plot_permutaciones(opls, tipo=kind)
-  label <- switch(kind, distribucion="null distributions", similitud="label similarity", simca="SIMCA-style regression")
+write_table(splot_data(opls, positive_class=groups[1]), "opls_splot")
+write_table(permutation_data(opls), "opls_permutations")
+write_table(simca_data(opls), "opls_similarity")
+for (kind in c("distribution","similarity","simca")) {
+  p <- if (kind == "simca") plot_perm_simca(opls) else plot_permutation(opls, type=kind)
+  label <- switch(kind, distribution="null distributions", similarity="label similarity", simca="SIMCA-style regression")
   add_plot(paste0("opls_",kind), p, paste("OPLS-DA |", label),
            sprintf("%d permutations. Assess exchangeability before interpreting these diagnostics.", perm_n))
 }

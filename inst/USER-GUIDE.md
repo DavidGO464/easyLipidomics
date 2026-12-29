@@ -336,8 +336,8 @@ opls <- mva(d, method = "OPLS-DA", group_col = "group",
             groups = groups, permI = 99)
 print(plot_mva(opls, metrics = TRUE))
 print(plot_vip(opls))
-print(plot_splot(opls, positivo = groups[1]))
-print(plot_permutaciones(opls, "simca"))
+print(plot_splot(opls, positive_class = groups[1]))
+print(plot_permutation(opls, "simca"))
 ~~~
 
 PCA describes variation in X. PCoA is available with `method = "PCoA"`. Inspect scores for batch effects and outliers before considering group separation. The exploratory fit excludes internal standards and automatically drops samples with total intensity zero or below 1/50 of the median total on the linear scale. Verify which samples remain. Very low-signal biological samples may be excluded.

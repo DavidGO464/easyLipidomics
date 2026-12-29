@@ -63,7 +63,7 @@ test_that("PLS-DA handling of multiclass, subsets and invalid inputs",{
  expect_equal(dim(f$scores),c(33,3))
  expect_equal(nrow(datos_vip_heatmap(f)),3*nrow(f$loadings))
  expect_true(all(is.na(datos_vip(f)$side)))
- expect_error(datos_simca(f),"dos grupos")
+ expect_error(datos_simca(f),"two groups")
  expect_error(datos_vip(f,gr[1]),"multiclass")
  expect_true(inherits(plot_permutaciones(f),"ggplot"))
  expect_true(inherits(plot_mva(f,components=c(1,3)),"ggplot"))
@@ -78,7 +78,7 @@ test_that("PLS-DA handling of multiclass, subsets and invalid inputs",{
  expect_equal(nrow(datos_vip(f)),268)
  expect_equal(nrow(top_lipids(f)),10)
  expect_error(plot_vip(f,top=0),"top")
- expect_error(plot_vip(f,corte=-1),"corte")
+ expect_error(plot_vip(f,corte=-1),"cutoff")
  expect_error(datos_vip(f,positivo="bad"),"positive")
 })
 test_that("binary correlation uses fixed margins and preserves the sign",{

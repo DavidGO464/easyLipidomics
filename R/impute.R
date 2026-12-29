@@ -133,6 +133,7 @@ impute_na <- function(data, measure = "Area",
   }
   dimnames(mat) <- dimnames(original)
   mat[!is.na(original)] <- original[!is.na(original)]
+  message("Imputed ",sum(is.na(original))," values in ",measure," using ",method)
   assay(data, measure) <- mat
   if (method == "missForest") {
     return(.record(data, "impute", measure, method=method,

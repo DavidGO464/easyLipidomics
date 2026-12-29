@@ -1,5 +1,5 @@
 # Build a common feature universe before splitting samples into groups.
-.profile_input <- function(data,measure,group_col,exclude_groups,duplicates,
+.profile_input <- function(data,metric,measure,group_col,exclude_groups,duplicates,
                            missing_values,backtransform,classes=NULL,db_convention=NULL) {
   if(!inherits(data,"LipidomicsExperiment")) stop("Expected LipidomicsExperiment")
   .ready(data,measure)
@@ -50,8 +50,12 @@
   if(!any(keep)) stop("No detected eligible annotations")
   if(!all(classes %in% a$Class[keep])) stop("No eligible annotations for: ",
     paste(setdiff(classes,a$Class[keep]),collapse=", "))
+  if(metric!="richness" && "filename" %in% names(rowData(data)) &&
+     length(unique(rowData(data)$filename[keep]))>1)
+    message("Multiple acquisition files. Check signal comparability before pooling peak areas.")
   if(any(!keep) || any(!samples)) message("Retained ",sum(keep),"/",length(keep),
     " annotations and ",sum(samples),"/",length(samples)," samples")
+  .report_samples(colnames(data)[!samples])
   list(a=a[keep,,drop=FALSE],x=x[detected,,drop=FALSE],groups=groups,
        audit=list(retained_rows=which(keep),excluded_rows=which(!keep),
                   samples=colnames(data)[samples],review_rows=which(keep & a$requires_review)))
@@ -140,7 +144,7 @@ plot_lipid_composition <- function(data,metric=c("richness","relative_signal","b
   metric <- match.arg(metric)
   type <- match.arg(type)
   level <- match.arg(level)
-  inp <- .profile_input(data,measure,group_col,exclude_groups,match.arg(duplicates),
+  inp <- .profile_input(data,metric,measure,group_col,exclude_groups,match.arg(duplicates),
                         match.arg(missing_values),backtransform)
   key <- as.character(inp$a[[level]])
   key[is.na(key)] <- "Unassigned"
@@ -172,7 +176,7 @@ plot_lipid_composition <- function(data,metric=c("richness","relative_signal","b
   if(type=="stacked" || nlevels(z$group)==1) p <- p + facet_wrap(~metric,nrow=1)
   else p <- p + facet_grid(group~metric)
   p <- .series(p,"label","fill") + labs(fill=NULL)
-  p <- .present(p,"Lipid class composition",subtitle="Share of detected annotations or mean sample share of signal (%)")
+  p <- .present(p,"Lipid class composition",subtitle="Annotation richness or mean share of integrated peak area (%)")
   if(circular) p <- p + labs(x=NULL,y=NULL) + theme(panel.grid.major=element_blank(),panel.grid.minor=element_blank(),axis.text=element_blank(),axis.ticks=element_blank(),
     axis.line=element_blank(),axis.title=element_blank(),panel.grid=element_blank(),
     panel.border=element_blank()) + geom_text(aes(label=ifelse(!!sym("value")>=6,
@@ -190,7 +194,7 @@ plot_lipid_bubble <- function(data,metric=c("richness","relative_signal","both")
   missing_values=c("error","exclude"),backtransform=FALSE,return_data=FALSE) {
   metric <- match.arg(metric)
   db_convention <- match.arg(db_convention)
-  inp <- .profile_input(data,measure,group_col,exclude_groups,match.arg(duplicates),
+  inp <- .profile_input(data,metric,measure,group_col,exclude_groups,match.arg(duplicates),
                         match.arg(missing_values),backtransform,classes,db_convention)
   if(is.null(classes)) classes <- sort(unique(inp$a$Class))
   tab <- do.call(rbind,lapply(classes,function(k) {
@@ -231,8 +235,8 @@ plot_lipid_bubble <- function(data,metric=c("richness","relative_signal","both")
   p <- .series(p,"Class","colour") + guides(colour="none")
   p <- .present(p,"Intact lipid composition",subtitle=switch(metric,
     richness="Bubble area represents the number of detected annotations",
-    relative_signal="Mean sample share of signal within each class",
-    both="Bubble area shows annotation count or mean within-class signal share on separate scales"))
+    relative_signal="Mean share of integrated peak area within each class",
+    both="Bubble area shows annotation count or mean within-class peak area share on separate scales"))
   if(nlevels(z$group)>1) p <- p + theme(strip.text.y=element_text(angle=0,size=rel(.9)))
   .profile_output(p,z,inp,return_data)
 }

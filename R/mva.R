@@ -28,11 +28,14 @@ utils::globalVariables(c("molrank"))
 #'   PLS-DA defaults to predI=2 and requires orthoI=0. One component supports
 #'   VIP but needs a second component for a two-dimensional score or loading plot.
 #'   Imputation precedes validation. Diagnostics are exploratory.
+#' @param exclude Default "blank" applies the total-signal filter. Use NULL
+#' to retain all samples, or specify sample IDs or a logical exclusion mask.
 #' @param ... Extra arguments to be passed to [ropls::opls()] for ropls models,
 #'   ignored in other methods.
 #'
 #' @return Multivariate analysis results in `mvaresults` object.
 #'   The object contains the following:\itemize{
+#'     \item preprocessing    Excluded samples and standards, missing values and input scale
 #'     \item scores    Sample scores
 #'     \item loadings   Feature or component loadings (not for PCoA)
 #'     \item method   Multivariate method that was used
@@ -50,14 +53,21 @@ utils::globalVariables(c("molrank"))
 #' @export
 mva <- function(data, measure = "Area",
                 method = c("PCA", "PCoA", "OPLS", "OPLS-DA", "PLS-DA"),
-                group_col = NULL, groups = NULL, ...) {
+                group_col = NULL, groups = NULL, ..., exclude="blank") {
   stopifnot(inherits(data, "LipidomicsExperiment"))
   validObject(data)
   method <- match.arg(method)
   .ready(data,measure)
   .ids(rownames(data),"feature")
   if (any(is.nan(assay(data,measure)))) stop("Resolve NaN before multivariate analysis")
-  data_f <- data[!rowData(data)$istd, !.is_blank(data, measure)]
+  .ids(colnames(data),"sample")
+  standards <- rowData(data)$istd
+  if(!is.logical(standards)||anyNA(standards)) stop("Check rowData istd flags")
+  omit <- .sample_exclusions(data,measure,exclude)
+  data_f <- data[!standards,!omit]
+  if(!is_logged(data,measure) || !is_normalized(data,measure))
+    message("Check input scale for ",method,". Logged: ",is_logged(data,measure),
+            ". Normalized: ",is_normalized(data,measure),". No automatic transformation.")
   if (is.null(group_col)) {
     if (ncol(colData(data)) > 0) {
       group_col <- names(colData(data))[[1]]
@@ -94,13 +104,26 @@ mva <- function(data, measure = "Area",
       stop("Invalid continuous response")
   }
   raw <- assay(data_f,measure)
-  if (ncol(raw)<3 || nrow(raw)<2 || any(is.infinite(raw)) ||
-      any(rowSums(!is.na(raw))==0)) stop("Insufficient finite multivariate data")
+  if(ncol(raw)<3) stop("Need at least three retained samples. Found ",ncol(raw))
+  if(nrow(raw)<2) stop("Need at least two retained features. Found ",nrow(raw))
+  if(any(is.infinite(raw))) stop("Resolve infinite measurements before mva()")
+  if(any(rowSums(!is.na(raw))==0)) stop("Entirely missing features: ",
+    paste(rownames(raw)[rowSums(!is.na(raw))==0],collapse=", "))
+  if(any(colSums(!is.na(raw))==0)) stop("Entirely missing sample. Check the selected samples.")
+  preprocessing <- list(excluded_samples=setdiff(colnames(data),colnames(data_f)),
+    excluded_by_filter=colnames(data)[omit],
+    excluded_by_group=setdiff(colnames(data)[!omit],colnames(data_f)),
+    excluded_standards=rownames(data)[standards],imputed=sum(is.na(raw)),
+    imputed_positions=which(is.na(raw),arr.ind=TRUE),measure=measure,
+    logged=is_logged(data,measure),normalized=is_normalized(data,measure))
+  .report_samples(preprocessing$excluded_samples)
+  message("Excluded ",sum(standards)," internal standards. Row-mean imputation: ",
+          preprocessing$imputed," values.")
   d <- t(.replace_na_rowmean(raw))
   if (method == "PCoA") {
     return(structure(list(
       scores = cmdscale(dist(d)),
-      method = "PCoA",
+      method = "PCoA", preprocessing=preprocessing,
       row_data = rowData(data_f),
       col_data = colData(data_f),
       group_col = group_col
@@ -132,7 +155,7 @@ mva <- function(data, measure = "Area",
     scores = scores,
     loadings = loadings,
     summary = object@modelDF,
-    metrics = object@summaryDF,
+    metrics = object@summaryDF, preprocessing=preprocessing,
     method = method,
     row_data = rowData(data_f),
     col_data = colData(data_f),
@@ -256,7 +279,7 @@ plot_ropls_results <- function(mvaresults, components,
     )
   }
   if (hotelling) {
-    p <- p + gg_circle(
+    p <- p + .score_boundary(
       rx = sqrt(var(pscores) * hotFisN),
       ry = sqrt(var(oscores) * hotFisN),
       xc = 0, yc = 0
@@ -447,45 +470,12 @@ top_lipids <- function(mvaresults, top.n = 10) {
     arrange(molrank)
 }
 
-# Function to plot Hotelling's T-squared ellipse
-# Adapted from https://github.com/tyrannomark/bldR/blob/master/R/L2017.R
-# GPL-3 license
-gg_circle <- function(rx, ry, xc, yc, color = "#71808B", fill = NA, ...) {
-  x <- xc + rx * cos(seq(0, pi, length.out = 100))
-  ymax <- yc + ry * sin(seq(0, pi, length.out = 100))
-  ymin <- yc + ry * sin(seq(0, -pi, length.out = 100))
-  annotate(
-    "ribbon",
-    x = x, ymin = ymin, ymax = ymax,
-    color = color, fill = fill, ...
-  )
-}
-
-.process_prcomp <- function(x, choices = c(1, 2), scale = 1) {
-  if (length(choices) != 2L) {
-    stop("length of choices must be 2")
-  }
-  scores <- x$x
-  if (!length(scores)) {
-    stop(gettextf("object '%s' has no scores", deparse(substitute(x))),
-      domain = NA
-    )
-  }
-
-  lam <- x$sdev[choices]
-  n <- NROW(scores)
-  lam <- lam * sqrt(n)
-  if (scale < 0 || scale > 1) {
-    warning("'scale' is outside [0, 1]")
-  }
-  if (scale != 0) {
-    lam <- lam^scale
-  } else {
-    lam <- 1
-  }
-
-  list(t(t(scores[, choices]) / lam), t(t(x$rotation[, choices]) * lam))
-  return(lam)
+# Axis-aligned Hotelling contour in the orthogonal score basis.
+.score_boundary <- function(rx,ry,xc,yc) {
+  unit <- exp(2i * pi * (0:256)/256)
+  boundary <- data.frame(horizontal=xc+rx*Re(unit),vertical=yc+ry*Im(unit))
+  geom_path(data=boundary,aes(!!sym("horizontal"),!!sym("vertical")),
+            inherit.aes=FALSE,colour="#71808B",linewidth=.5)
 }
 
 .get_loading_matrix <- function(mvaresults, components = c(1, 2),

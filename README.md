@@ -2,7 +2,7 @@
 
 <img src="man/figures/logo.png" align="right" height="146" alt="easyLipidomics hex sticker" />
 
-[![R package checks](https://github.com/DavidGO464/easyLipidomics/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/DavidGO464/easyLipidomics/actions/workflows/R-CMD-check.yaml) · [MIT license](LICENSE) · [Release 1.8.0](https://github.com/DavidGO464/easyLipidomics/releases/tag/v1.8.0)
+[![R package checks](https://github.com/DavidGO464/easyLipidomics/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/DavidGO464/easyLipidomics/actions/workflows/R-CMD-check.yaml) · [MIT license](LICENSE.md) · [Release 1.8.0](https://github.com/DavidGO464/easyLipidomics/releases/tag/v1.8.0)
 
 **We built easyLipidomics to make the decisions behind a lipidomics result visible and reproducible.** Two names can describe the same lipid. A class may lack a matching internal standard. A model can separate groups in a plot yet perform poorly on new samples. We wanted researchers to see these issues early, choose how to handle them and keep a record of what changed.
 
@@ -247,7 +247,7 @@ These are implementation differences. Their value depends on your data and study
 
 ## Provenance
 
-easyLipidomics is distributed under the [MIT License](LICENSE). It builds on [lipidr 2.28.0](https://bioconductor.org/packages/lipidr/) (5be389e).
+easyLipidomics is distributed under the [MIT License](LICENSE.md). It builds on [lipidr 2.28.0](https://bioconductor.org/packages/lipidr/) ([Bioconductor git](https://git.bioconductor.org/packages/lipidr), RELEASE_3_24, 5be389e).
 
 - Original lipidr code © 2019 Ahmed Mohamed.
 - Original contributions to easyLipidomics © 2026 David Guardamino Ojeda.

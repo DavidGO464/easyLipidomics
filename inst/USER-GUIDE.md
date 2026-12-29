@@ -1,6 +1,6 @@
 # easyLipidomics 1.9.0 | User manual
 
-[Project](https://github.com/DavidGO464/easyLipidomics) · [Release files](https://github.com/DavidGO464/easyLipidomics/releases/tag/v1.8.0) · [Report a problem](https://github.com/DavidGO464/easyLipidomics/issues)
+[Project](https://github.com/DavidGO464/easyLipidomics) · [Release files](https://github.com/DavidGO464/easyLipidomics/releases/tag/v1.9.0) · [Report a problem](https://github.com/DavidGO464/easyLipidomics/issues)
 
 **What you will learn.** Starting from three Skyline files, identify measurements that need review, compare two diet groups, test lipid sets and export a reproducible analysis. Separate examples cover intensity matrices, standard normalization, missing values and supervised validation. The examples illustrate analysis decisions on bundled data. They do not establish that a method works best for other experiments.
 
@@ -8,12 +8,12 @@
 
 ## 1. Installation and first plot
 
-Select the supplied 1.9.0 source archive in the second command. Use a current release of R with its matching Bioconductor release. Run the following in the R console. Installing from source may require Rtools on Windows, Xcode command line tools on macOS or development libraries on Linux.
+Use a current release of R with its matching Bioconductor release. Run the following in the R console. Installing from source may require Rtools on Windows, Xcode command line tools on macOS or development libraries on Linux.
 
 ~~~text
 install.packages(c("BiocManager", "remotes"))
-remotes::install_local(file.choose(), upgrade = "never", repos = BiocManager::repositories())
-BiocManager::install(c("ggrepel", "plotly", "withr", "missForest", "statmod"), update = FALSE)
+BiocManager::install("DavidGO464/easyLipidomics@v1.9.0", ask = FALSE, update = FALSE)
+BiocManager::install(c("ggrepel", "plotly", "withr", "missForest", "statmod", "BiocParallel"), update = FALSE)
 ~~~
 
 The third line installs optional features. To use the downloaded R archive with dependencies in place, run `install.packages(file.choose(), repos = NULL, type = "source")` and select easyLipidomics_1.9.0.tar.gz. Use the README for the full dependency list. Start a fresh R session without lipidr or earlier development builds. They register the same S4 class.

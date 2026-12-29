@@ -2,15 +2,17 @@
 
 <img src="man/figures/logo.png" align="right" height="146" alt="easyLipidomics hex sticker" />
 
-[![R package checks](https://github.com/DavidGO464/easyLipidomics/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/DavidGO464/easyLipidomics/actions/workflows/R-CMD-check.yaml) · [MIT license](LICENSE.md) · [Release 1.8.0](https://github.com/DavidGO464/easyLipidomics/releases/tag/v1.8.0)
+[![R package checks](https://github.com/DavidGO464/easyLipidomics/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/DavidGO464/easyLipidomics/actions/workflows/R-CMD-check.yaml) · [MIT license](LICENSE.md) · [Release 1.9.0](https://github.com/DavidGO464/easyLipidomics/releases/tag/v1.9.0)
 
 **We built easyLipidomics to make the decisions behind a lipidomics result visible and reproducible.** Two names can describe the same lipid. A class may lack a matching internal standard. A model can separate groups in a plot yet perform poorly on new samples. We wanted researchers to see these issues early, choose how to handle them and keep a record of what changed.
 
-**Local 1.9.0 build.** [Run the statistical example](inst/robustness-demo.R) or [read the manual](inst/USER-GUIDE.md). Use the supplied source archive for these features. The published 1.8.0 release predates them. Differential testing now excludes internal standards by default. Choose moderated t rankings, CAMERA or FRY, within-class sets, QC-based PQN and subject-blocked validation.
+**New in 1.9.0.** Test lipid sets with CAMERA or FRY, rank by moderated t, or compare carbon and double-bond groups within each class. Use pooled QC samples for normalization and keep repeated visits together during model validation. [Run the statistical example](inst/robustness-demo.R) or [read the manual](inst/USER-GUIDE.md).
+
+**Upgrading from 1.8.0?** Differential testing now excludes internal standards before fitting. Use `exclude_istd = FALSE` to reproduce the earlier testing population. For enrichment, replace unsigned p-value rankings with `rank.by = "t"` or the default signed logFC. Earlier Spanish diagnostic calls remain supported. [See all changes](NEWS.md).
 
 **Composition in 1.8.0.** Compare lipid richness and relative MS signal across classes and experimental groups. In the bundled Skyline example, LPC accounts for 8.4% of retained annotations and 48.6% of measured signal. Signal shares depend on ionization efficiency and do not establish molar fractions.
 
-[Run the four-figure example](inst/composition-demo.R) · [Review calculations and exclusions](inst/USER-GUIDE.md#comparing-richness-and-relative-signal-in-180) · [Install v1.8.0](#install-from-github)
+[Run the four-figure example](inst/composition-demo.R) · [Review calculations and exclusions](inst/USER-GUIDE.md#comparing-richness-and-relative-signal-in-180) · [Install v1.9.0](#install-from-github)
 
 ![Richness and relative MS signal for 261 annotations across 44 biological samples](gallery/figures/composition.png)
 
@@ -184,12 +186,14 @@ After excluding unresolved annotations and potential overlaps, **254 signals** (
 
 ## Install from GitHub
 
-Use a fresh R session with a compatible Bioconductor release. The example pins version 1.8.0. Remove `@v1.8.0` for the current development branch.
+Use a fresh R session with a compatible Bioconductor release. The example pins version 1.9.0. Remove `@v1.9.0` for the current main branch.
 
 ~~~r
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
 if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
-BiocManager::install("DavidGO464/easyLipidomics@v1.8.0", update = FALSE, ask = FALSE)
+BiocManager::install("DavidGO464/easyLipidomics@v1.9.0", update = FALSE, ask = FALSE)
+# Additional packages for the statistical example
+BiocManager::install(c("statmod", "BiocParallel"), update = FALSE, ask = FALSE)
 ~~~
 
 After installation, access the manual and script with `system.file("USER-GUIDE.md", package = "easyLipidomics")` and `system.file("walkthrough.R", package = "easyLipidomics")`. For Linux source builds, see the [troubleshooting section](inst/USER-GUIDE.md#11-troubleshooting-and-reporting).
@@ -202,7 +206,7 @@ Run the following in the folder containing the archive. Install dependencies fir
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
 BiocManager::install(c("SummarizedExperiment", "jsonlite", "data.table", "S4Vectors",
   "rlang", "dplyr", "tidyr", "forcats", "ggplot2", "limma", "fgsea", "ropls",
-  "imputeLCMD", "magrittr", "ggrepel", "plotly"), update = FALSE)
+  "imputeLCMD", "magrittr", "ggrepel", "plotly", "statmod", "BiocParallel"), update = FALSE)
 install.packages("easyLipidomics_1.9.0.tar.gz", repos = NULL, type = "source")
 ~~~
 
@@ -221,7 +225,7 @@ volcano_summary(de, highlight = "SM")
 
 For the complete sequence, download [all-plots.R](https://raw.githubusercontent.com/DavidGO464/easyLipidomics/main/gallery/all-plots.R), open it in RStudio and select **Source**. Adjust `cv_limit`, `apply_cv`, `logfc_cutoff`, `alpha` and `perm_n` at the top. The script creates a new folder in your working directory with a 48-page PDF, individual PNGs, CSV tables, analysis objects and session details.
 
-- [User manual](inst/USER-GUIDE.md) · [Offline guide with 42 reference topics](https://github.com/DavidGO464/easyLipidomics/releases/download/v1.8.0/easyLipidomics-manual.html) · [Manual examples](inst/walkthrough.R)
+- [User manual](inst/USER-GUIDE.md) · [Offline guide with 42 reference topics](https://github.com/DavidGO464/easyLipidomics/releases/download/v1.9.0/easyLipidomics-manual.html) · [Manual examples](inst/walkthrough.R)
 - For Skyline, numeric matrices and Metabolomics Workbench, see [input options](inst/USER-GUIDE.md#2-choose-an-input-route). Inspect Workbench analyses separately with `combine = FALSE` before merging.
 - For your own analysis, inspect `check_lipid_data()` and `processing_history()`. Use `export_results()` to save named objects and a manifest. See [saving and reproducing results](inst/USER-GUIDE.md#10-save-inspect-and-reproduce).
 

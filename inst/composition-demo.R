@@ -1,6 +1,6 @@
-# easyLipidomics 1.8.0. Run in a fresh session from a writable directory.
+# easyLipidomics 1.9.0. Run in a fresh session from a writable directory.
 library(easyLipidomics)
-stopifnot(packageVersion("easyLipidomics") >= "1.8.0")
+stopifnot(packageVersion("easyLipidomics") >= "1.9.0")
 folder <- system.file("extdata",package="easyLipidomics")
 raw <- read_skyline(list.files(folder,"data.csv$",full.names=TRUE))
 raw <- add_sample_annotation(raw,file.path(folder,"clin.csv"))

@@ -4,7 +4,14 @@
 \alias{normalize_pqn}
 \title{Perform Probabilistic Quotient Normalization for intensities.}
 \usage{
-normalize_pqn(data, measure = "Area", exclude = "blank", log = TRUE)
+normalize_pqn(
+  data,
+  measure = "Area",
+  exclude = "blank",
+  log = TRUE,
+  reference = c("mean", "median", "qc"),
+  qc = NULL
+)
 }
 \arguments{
 \item{data}{LipidomicsExperiment object.}
@@ -18,6 +25,15 @@ To target only a sample named blank, use a logical mask.}
 
 \item{log}{Whether the normalized values should be log2 transformed. Default
 is \code{TRUE}.}
+
+\item{reference}{Mean, median, or median of retained QC samples.}
+
+\item{qc}{For reference = "qc", sample IDs or a complete logical mask
+in original sample order. Selecting a reference does not remove samples.
+
+Input must be linear. NA is retained, NaN, infinity and negative
+intensities are rejected. Logging requires positive values and uses
+log2 without flooring. See metadata(data)$processing for factors.}
 }
 \value{
 A LipidomicsExperiment object with normalized values
@@ -27,13 +43,7 @@ Perform Probabilistic Quotient Normalization (PQN) for sample intensities.
 The PQN method determines a dilution factor for each sample by comparing
 the distribution of quotients between samples and a reference spectrum,
 followed by sample normalization using this dilution factor.
-The reference spectrum in this method is the average lipid abundance of all
-samples (excluding blanks).
-}
-\details{
-Input must be linear. NA is retained, NaN, infinity and negative
-intensities are rejected. Logging requires positive values and uses
-log2 without flooring. See metadata(data)$processing for factors.
+The default is the arithmetic mean of retained samples.
 }
 \examples{
 datadir <- system.file("extdata", package = "easyLipidomics")

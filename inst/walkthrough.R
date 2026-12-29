@@ -1,4 +1,4 @@
-# easyLipidomics 1.8.0 | Run in a fresh R session after installation.
+# easyLipidomics 1.9.0 | Run in a fresh R session after installation.
 
 # 1. Installation and first plot
 library(easyLipidomics)
@@ -46,7 +46,7 @@ print(audit$checks)
 print(lipid_report(s, "pending"))
 print(lipid_report(s, "duplicates"))
 print(lipid_report(s, "overlap"))
-qc_pass <- filter_by_cv(s[, s$group == "QC"], cv.cutoff = 20)
+qc_pass <- filter_by_cv(s, cv.cutoff = 20, qc = s$group == "QC")
 print(nrow(qc_pass))
 
 # 4. Interpreting names and chemical resolution
@@ -101,7 +101,7 @@ volcano <- plot_results_volcano(de, highlight = "SM",
 print(volcano)
 sm <- volcano_summary(de, highlight = "SM", logFC.cutoff = 1, p.cutoff = 0.05)
 print(sm)
-stopifnot(nrow(de) == 278, sm$n == 27, sm$higher == 10, sm$lower == 0)
+stopifnot(nrow(de) == 268, sm$n == 26, sm$higher == 10, sm$lower == 0)
 
 # 7. Estimate differences between groups
 design <- model.matrix(~ 0 + group, data = as.data.frame(colData(d)))
@@ -112,7 +112,7 @@ explicit <- de_design(d, design, HighFat_water - NormalDiet_water)
 stopifnot(isTRUE(all.equal(de$logFC, explicit$logFC, tolerance = 1e-7)))
 
 # 8. Test lipid sets with a declared background
-a <- lipid_report(d)
+a <- lipid_report(d[!rowData(d)$istd, ])
 stopifnot(identical(as.character(a$Molecule), as.character(de$Molecule)))
 eligible <- a$status == "parsed" & !a$possible_overlap & !a$istd
 print(table(eligible))

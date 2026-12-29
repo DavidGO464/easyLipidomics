@@ -1,6 +1,6 @@
 Package: easyLipidomics
 Title: Lipidomics Data Analysis with easyLipidomics
-Version: 1.8.1
+Version: 1.9.0
 URL: https://github.com/DavidGO464/easyLipidomics
 BugReports: https://github.com/DavidGO464/easyLipidomics/issues
 Authors@R: c(
@@ -28,7 +28,7 @@ Imports: tools, grid, grDevices, jsonlite, methods, stats, utils, data.table, S4
 License: MIT + file LICENSE
 Copyright: 2019 Ahmed Mohamed (original lipidr code), 2026 David Guardamino
     Ojeda (original contributions to easyLipidomics)
-Suggests: rgoslin (>= 1.12.0), missForest (>= 1.6.1), withr, ggrepel, plotly, BiocParallel,
+Suggests: statmod, rgoslin (>= 1.12.0), missForest (>= 1.6.1), withr, ggrepel, plotly, BiocParallel,
         testthat
 biocViews: Lipidomics, MassSpectrometry, Normalization, QualityControl,
         Visualization

@@ -1,6 +1,6 @@
 #' Repeated out-of-fold validation of fixed supervised models
 #'
-#' @param data A summarized LipidomicsExperiment of independent samples.
+#' @param data A summarized LipidomicsExperiment with independent subjects.
 #' Supply unnormalized linear intensities before global preprocessing.
 #' @param group_col Name of response column. Numeric for OPLS.
 #' @param method PLS-DA, binary OPLS-DA or continuous OPLS.
@@ -13,9 +13,13 @@
 #' @param log2_transform Apply log2 after optional normalization. Requires positive values.
 #' @param predI Fixed predictive components. Defaults to two for PLS-DA and one otherwise.
 #' @param orthoI Fixed orthogonal components. Zero for PLS-DA and one otherwise by default.
+#' @param block Optional sample metadata column naming independent subjects.
+#' All visits of a subject stay together, including subjects changing classes.
+#' Each class needs at least as many distinct subjects as folds. Scores weight
+#' samples equally, so subjects with more visits contribute more predictions.
 #' @param scaleC Scaling method passed to ropls.
 #' @details Excludes internal standards. Select biological samples explicitly.
-#' No automatic blank filtering, component tuning, group blocking or global imputation.
+#' No automatic blank filtering, component tuning or global imputation.
 #' Training means impute both partitions on the analysis scale. Training-only
 #' variance filters and scaling are learned separately in each split.
 #' The internal ropls Q2 is not used. Do not tune on these predictions.
@@ -28,7 +32,7 @@ validate_mva <- function(data,group_col,method=c("PLS-DA","OPLS-DA","OPLS"),
                          pqn=TRUE,log2_transform=TRUE,
                          predI=if(method=="PLS-DA") 2L else 1L,
                          orthoI=if(method=="PLS-DA") 0L else 1L,
-                         scaleC=c("standard","pareto","center","none")) {
+                         scaleC=c("standard","pareto","center","none"), block=NULL) {
   method <- match.arg(method)
   scaleC <- match.arg(scaleC)
   validObject(data)
@@ -51,6 +55,7 @@ validate_mva <- function(data,group_col,method=c("PLS-DA","OPLS-DA","OPLS"),
   .ids(rownames(data),"feature")
   if(!is.character(group_col) || length(group_col)!=1 || !group_col %in% names(colData(data)))
     stop("Unknown response column")
+  original_ids <- colnames(data)
   y <- data[[group_col]]
   da <- method!="OPLS"
   if(!is.null(groups)) {
@@ -67,6 +72,17 @@ validate_mva <- function(data,group_col,method=c("PLS-DA","OPLS-DA","OPLS"),
       stop("Check class sizes and folds")
   } else if(!is.numeric(y) || any(!is.finite(y)) || length(unique(y))<2)
     stop("Invalid continuous response")
+  subjects <- NULL
+  if (!is.null(block)) {
+    if (!is.character(block) || length(block)!=1 || !block %in% names(colData(data)))
+      stop("block must name a subject ID column in colData")
+    ids <- data[[block]]
+    if (anyNA(ids) || length(ids)!=ncol(data) || any(!nzchar(trimws(as.character(ids)))))
+      stop("Missing subject IDs in block column")
+    subjects <- as.character(ids)
+    if (length(unique(subjects))<folds || (da && any(colSums(table(subjects,y)>0)<folds)))
+      stop("Too few independent subjects for the requested folds. Reduce folds or review block IDs.")
+  }
   standards <- rowData(data)$istd
   if(!is.logical(standards)||anyNA(standards)) stop("Invalid standard flags")
   x <- t(assay(data,measure)[!standards,,drop=FALSE])
@@ -76,6 +92,8 @@ validate_mva <- function(data,group_col,method=c("PLS-DA","OPLS-DA","OPLS"),
   if(log2_transform && any(x<=0,na.rm=TRUE)) stop("Log2 requires positive intensities")
   settings <- list(method=method,measure=measure,group_col=group_col,groups=groups,
     folds=folds,repeats=repeats,seed=seed,pqn=pqn,log2_transform=log2_transform,
+    block=block,excluded_samples=setdiff(original_ids,colnames(data)),
+    excluded_standards=rownames(data)[standards],
     predI=predI,orthoI=orthoI,scaleC=scaleC,imputation="training mean")
   old <- if(exists(".Random.seed",.GlobalEnv,inherits=FALSE)) get(".Random.seed",.GlobalEnv)
   on.exit(if(is.null(old)) rm(".Random.seed",envir=.GlobalEnv) else
@@ -83,6 +101,7 @@ validate_mva <- function(data,group_col,method=c("PLS-DA","OPLS-DA","OPLS"),
   set.seed(seed)
   strata <- if(da) split(seq_along(y),y) else list(seq_along(y))
   partitions <- lapply(seq_len(repeats),function(r) {
+    if (!is.null(subjects)) return(.subject_partition(subjects,if(da) y else rep(1,length(y)),folds))
     f <- integer(length(y))
     for(i in strata) f[i] <- sample(rep(sample.int(folds),length.out=length(i)))
     f
@@ -112,11 +131,14 @@ validate_mva <- function(data,group_col,method=c("PLS-DA","OPLS-DA","OPLS"),
       pred[test] <- if(da) as.character(out) else as.numeric(out)
       if(!da) baseline[test] <- mean(y[train])
       audit[[length(audit)+1L]] <- list(iteration=r,fold=j,
+        train_subjects=unique(subjects[train]),test_subjects=unique(subjects[test]),
+        imputed=split_data$imputed,
         train=rownames(a),test=rownames(b),reference=split_data$reference,
         means=split_data$means,features=colnames(a),center=fit@xMeanVn,scale=fit@xSdVn)
     }
     predictions[[r]] <- data.frame(iteration=r,fold=f,sample=rownames(x),observed=y,
                                    predicted=pred,stringsAsFactors=FALSE)
+    if (!is.null(subjects)) predictions[[r]]$subject <- subjects
     metrics[[r]] <- if(da) data.frame(iteration=r,accuracy=mean(pred==y),
       balanced_accuracy=mean(tapply(pred==y,y,mean))) else
       data.frame(iteration=r,RMSE=sqrt(mean((pred-y)^2)),Q2=1-sum((pred-y)^2)/sum((baseline-y)^2))
@@ -139,9 +161,33 @@ validate_mva <- function(data,group_col,method=c("PLS-DA","OPLS-DA","OPLS"),
   if(log2_transform) x <- log2(x)
   mu <- colMeans(x[train,,drop=FALSE],na.rm=TRUE)
   missing <- which(is.na(x),arr.ind=TRUE)
+  imputed <- is.na(x)
   x[missing] <- mu[missing[,2]]
   variance <- apply(x[train,,drop=FALSE],2,stats::var)
   keep <- is.finite(variance) & variance>0
   if(sum(keep)<2) stop("Insufficient varying training features")
-  list(x=x[,keep,drop=FALSE],reference=if(pqn) ref else NULL,means=mu[keep])
+  list(x=x[,keep,drop=FALSE],reference=if(pqn) ref else NULL,means=mu[keep],
+       imputed=c(train=sum(imputed[train,keep,drop=FALSE]),test=sum(imputed[!train,keep,drop=FALSE])))
+}
+
+# Allocate whole subjects, preferentially filling missing classes, then balancing
+# relative class counts. Random tie breaks are controlled by the caller's seed.
+.subject_partition <- function(subjects,labels,k) {
+  counts <- table(subjects,labels)
+  target <- colSums(counts)/k
+  for(attempt in seq_len(100)) {
+    load <- matrix(0,k,ncol(counts))
+    assignment <- integer(nrow(counts))
+    priority <- rowSums(sweep(counts,2,target,"/"))
+    for(i in order(-priority*stats::runif(length(priority),0.8,1.2))) {
+      z <- counts[i,]
+      missing <- rowSums(load[,z>0,drop=FALSE]==0)
+      cost <- as.numeric(load %*% (z/target^2))
+      j <- order(-missing,cost,stats::runif(k))[1]
+      assignment[i] <- j
+      load[j,] <- load[j,]+z
+    }
+    if(all(load>0)) return(assignment[match(subjects,rownames(counts))])
+  }
+  stop("Could not balance classes across subject blocks. Reduce folds or review subjects.")
 }

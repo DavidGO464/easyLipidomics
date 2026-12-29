@@ -3,9 +3,8 @@
 #' @param de.results Output of [de_analysis()].
 #' Internal standards are excluded from both the background and sets.
 #' Duplicate handling is per contrast and exact molecule name.
-#' Annotations must be consistent across contrasts. Raw and adjusted
-#' p-values must be between 0 and 1 inclusive. Higher values rank first and do not
-#' indicate direction of regulation. Prefer logFC for signed rankings.
+#' Annotations must be consistent across contrasts. Unsigned p values
+#' cannot be used for ranking. Use signed logFC or moderated t.
 #' Supplying nperm selects fgseaSimple. Without it fgsea uses multilevel.
 #' @param duplicates Default error stops on repeated names. For logFC,
 #' max keeps the largest signed value, max_abs retains the sign of the largest
@@ -17,13 +16,22 @@
 #' @param allow_overlap Set TRUE after reviewing potential repeated measurements.
 #'   By default, mixed sum and chain assignments or equivalent chain lists in
 #'   the same contrast must be resolved. Distinct names are never merged.
-#' @param rank.by Statistic used to rank the lipid list.  Default is `logFC`.
+#' @param rank.by Signed logFC (default) or moderated t for fgsea.
+#' @param method fgsea for exploratory preranked tests, camera for competitive
+#' testing with a residual correlation estimate per set, or fry for a
+#' self-contained rotation approximation. The latter two require differential
+#' results computed with keep_model=TRUE and complete intensities. They use
+#' the design and contrast directly, not the moderated rankings. They do not
+#' inherit robust or trend moderation from differential testing.
+#' @param within_class Test length and unsaturation separately in each class,
+#' with that class as the background. Adjust jointly across classes per contrast.
 #' @param min_size Minimum number of molecules in a set to be included
-#'   in enrichment.
+#'   in enrichment. Use one integer or a named vector by selected collection.
 #' @param ... Extra parameters passed to [fgsea::fgsea()].
 #'
-#' @return `lsea` returns enrichment results (data.frame) as returned from
-#'   [fgsea::fgsea()].
+#' @return `lsea` returns set, contrast, size, pval and padj plus method-specific
+#'   results. Only fgsea reports NES. FRY uses directional p values for padj.
+#'   BH adjustment covers all tested sets within a contrast.
 #'   The results also contain the following attributes: \itemize{
 #'     \item de.results    Original de.results input.
 #'     \item duplicate_report   One audit row per repeated name and contrast.
@@ -57,16 +65,29 @@
 #' @param stratify_linkage Split Class by linkage. Length and unsaturation sets
 #' remain pooled. Stratified trends are faceted by class and linkage.
 lsea <- function(de.results,
-  rank.by = c("logFC", "P.Value", "adj.P.Val"), min_size = 2, ..., allow_overlap = FALSE,
+  rank.by = c("logFC", "t", "P.Value", "adj.P.Val"), min_size = 2, ..., allow_overlap = FALSE,
   duplicates = "error", collections = c("Class","total_cl","total_cs"),
-  db_convention=c("shorthand","chain_cc"), stratify_linkage=FALSE) {
+  db_convention=c("shorthand","chain_cc"), stratify_linkage=FALSE,
+  method=c("fgsea","camera","fry"), within_class=FALSE) {
   db_convention <- match.arg(db_convention)
+  method <- match.arg(method)
+  .flag(within_class)
+  if(within_class && missing(collections)) collections <- c("total_cl","total_cs")
+  min_size <- .set_limits(min_size,collections,within_class)
+  model <- attr(de.results,"set_model")
+  if(method!="fgsea") {
+    if (!missing(rank.by) || ...length()) stop("rank.by and fgsea options apply only to fgsea")
+    if (!identical(duplicates,"error")) stop("Resolve duplicates before model-based enrichment")
+    if (is.null(model) || !model$id %in% names(de.results))
+      stop("Use de_analysis or de_design with keep_model=TRUE and a single-degree-of-freedom contrast")
+  }
   if (!is.character(duplicates) || length(duplicates)!=1 ||
       !duplicates %in% c("error","max","max_abs","mean","median"))
     stop("Invalid duplicates strategy")
   collections <- .collections(collections)
   rank.by <- match.arg(rank.by)
   original <- de.results
+  if (rank.by=="t" && !"t" %in% names(de.results)) stop("Missing moderated t statistic. Supply differential results with a t column.")
   required <- c(rank.by,"contrast","Molecule","istd","Class","total_cl","total_cs")
   if (!is.data.frame(de.results) || !all(required %in% names(de.results)) ||
       !is.logical(de.results$istd) || !is.numeric(de.results[[rank.by]]) ||
@@ -80,11 +101,19 @@ lsea <- function(de.results,
     stop("Conflicting molecule annotations across rows")
   de.results <- de.results[!de.results$istd,,drop=FALSE]
   if (!nrow(de.results)) stop("No non-standard molecules")
-  if (rank.by != "logFC" && any(de.results[[rank.by]] < 0 | de.results[[rank.by]] > 1, na.rm=TRUE))
+  if (rank.by %in% c("P.Value","adj.P.Val") && any(de.results[[rank.by]] < 0 | de.results[[rank.by]] > 1, na.rm=TRUE))
     stop("Ranked p values must be between 0 and 1")
   if (anyNA(de.results$Molecule) || any(!nzchar(as.character(de.results$Molecule))) ||
       any(!is.finite(de.results[[rank.by]]))) stop("Missing names or non-finite ranks")
-  if (rank.by!="logFC") warning("Unsigned ranks: higher p values rank first. No direction of change.")
+  if (rank.by %in% c("P.Value","adj.P.Val"))
+    stop("Unsigned p values cannot rank direction. Use rank.by='t' or 'logFC'.")
+  if(method!="fgsea") {
+    j <- match(as.character(de.results[[model$id]]),rownames(model$x))
+    if(anyNA(j) || any(as.character(de.results$Molecule)!=model$molecules[j]) ||
+       !all(de.results$contrast %in% colnames(model$contrasts)))
+      stop("Feature IDs, molecules or contrasts disagree with retained model")
+    de.results$.model_index <- j
+  }
   .flag(allow_overlap)
   if ("status" %in% names(de.results) && any(!de.results$status %in% "parsed"))
     stop("Resolve partial or unrecognized annotations before enrichment")
@@ -103,7 +132,7 @@ lsea <- function(de.results,
     stop("Review possible overlap before LSEA. Resolve or explicitly set allow_overlap=TRUE: ",
          paste(utils::head(unique(unlist(overlap)),8),collapse=", "))
   de.results <- .composition_view(de.results,db_convention,stratify_linkage)
-  sets <- gen_lipidsets(de.results,min_size,collections)
+  sets <- gen_lipidsets(de.results,min_size,collections,within_class=within_class)
   if (!length(sets)) stop("Unable to generate lipid sets, possibly because of missing annotations.")
   de.results <- arrange(de.results, contrast, Molecule)
   contrast.list <- split.data.frame(de.results, de.results$contrast, drop=TRUE)
@@ -111,18 +140,28 @@ lsea <- function(de.results,
 
   by_contrast <- lapply(contrast.list,function(x) {
     if (length(contrast.list)==1L) return(sets)
-    local <- gen_lipidsets(x,min_size,collections)
+    local <- gen_lipidsets(x,min_size,collections,within_class=within_class)
     if (!length(local)) stop("No eligible sets in contrast ",x$contrast[1])
     local
   })
-  res <- lapply(contrast.list, function(x)
-    .gsea_fun(
-      pathways = by_contrast[[as.character(x$contrast[1])]],
-      stats = to_named_list(x, "Molecule", rank.by),
-      minSize = min_size,
-      ...
-    )) %>%
-    bind_rows(.id = "contrast")
+  res <- lapply(contrast.list,function(x) {
+    pathways <- by_contrast[[as.character(x$contrast[1])]]
+    groups <- if(within_class) split(x,x$Class,drop=TRUE) else list(x)
+    out <- lapply(groups,function(g) {
+      paths <- pathways[vapply(pathways,function(p) p[1] %in% g$Molecule,logical(1))]
+      if (!length(paths)) return(NULL)
+      if (method=="fgsea") {
+        z <- .gsea_fun(paths,to_named_list(g,"Molecule",rank.by),minSize=min(min_size),...)
+      } else z <- .model_sets(g,paths,model,method)
+      if (within_class) z$background_class <- rep(as.character(g$Class[1]),nrow(z))
+      z
+    })
+    out <- dplyr::bind_rows(out)
+    if(!nrow(out)) stop("No sets tested. Check the size thresholds.")
+    out$padj <- stats::p.adjust(out$pval,"BH")
+    if(method=="fry") out$padj_mixed <- stats::p.adjust(out$pval_mixed,"BH")
+    out
+  }) %>% bind_rows(.id="contrast")
 
   res <- res %>% arrange(padj) %>% rename(set = pathway)
   attr(res, "de.results") <- original
@@ -132,7 +171,10 @@ lsea <- function(de.results,
   attr(res,"stratify_linkage") <- stratify_linkage
   attr(res, "ranked_data") <- de.results
   attr(res, "collections") <- collections
-  attr(res, "rank.by") <- rank.by
+  attr(res, "rank.by") <- if(method=="fgsea") rank.by else NULL
+  attr(res,"method") <- method
+  attr(res,"within_class") <- within_class
+  attr(res,"min_size") <- min_size
   attr(res, "sets") <- sets
   attr(res, "sets_by_contrast") <- by_contrast
   attr(res, "overlap_review") <- overlap
@@ -167,7 +209,8 @@ significant_lipidsets <- function(enrich.results, p.cutoff = 0.05,
   out <- enrich.results %>%
     filter(padj < p.cutoff, size >= size.cutoff) %>%
     (function(x) split(x$set, x$contrast))
-  if(identical(attr(enrich.results,"db_convention"),"chain_cc") || isTRUE(attr(enrich.results,"stratify_linkage"))) {
+  if(isTRUE(attr(enrich.results,"within_class")) || identical(attr(enrich.results,"db_convention"),"chain_cc") || isTRUE(attr(enrich.results,"stratify_linkage"))) {
+    attr(out,"within_class") <- attr(enrich.results,"within_class")
     attr(out,"db_convention") <- attr(enrich.results,"db_convention")
     attr(out,"stratify_linkage") <- attr(enrich.results,"stratify_linkage")
     attr(out,"ranked_data") <- attr(enrich.results,"ranked_data")
@@ -239,6 +282,13 @@ plot_enrichment <- function(de.results, significant.sets,
     de.results <- de.results[!is.na(de.results[[collection]]),,drop=FALSE]
     if(!nrow(de.results)) stop("No assigned labels for this level")
   }
+  within <- isTRUE(attr(significant.sets,"within_class"))
+  if(within) {
+    if (!annotation %in% c("length","unsat")) stop("Choose length or unsat for within-class enrichment")
+    de.results <- de.results[!is.na(de.results[[collection]]),,drop=FALSE]
+    de.results[[collection]] <- paste(de.results$Class,de.results[[collection]],sep=":")
+    x_label <- paste("Class /",x_label)
+  }
   prefix = paste0("^", collection, "_")
 
   significant.sets <- lapply(
@@ -259,7 +309,7 @@ plot_enrichment <- function(de.results, significant.sets,
       measure = !!sym(measure),
     )
 
-  if(annotation %in% c("length","unsat")) {
+  if(!within && annotation %in% c("length","unsat")) {
     key <- sort(unique(as.numeric(de_results$collection)))
     de_results$collection <- factor(de_results$collection,levels=as.character(key))
   }
@@ -290,9 +340,11 @@ plot_enrichment <- function(de.results, significant.sets,
 #' Generate lipid sets from lipid molecule names
 #'
 #' @param molecules Lipid names or an annotated table.
+#' @param within_class Create length and unsaturation sets within classes.
+#'   Sets covering the entire class are excluded.
 #' @param collections Set families as described in [lsea()].
 #' @param min_size Minimum number of molecules in a set to be included
-#'   in enrichment.
+#'   in enrichment. Use one integer or a named vector by selected collection.
 #'
 #' @return List of lipid sets
 #' @export
@@ -306,10 +358,12 @@ plot_enrichment <- function(de.results, significant.sets,
 #' @param stratify_linkage Split Class by linkage. Length and unsaturation sets
 #' remain pooled. Stratified trends are faceted by class and linkage.
 gen_lipidsets <- function(molecules, min_size=2, collections=c("Class","total_cl","total_cs"),
-  db_convention=c("shorthand","chain_cc"), stratify_linkage=FALSE) {
+  db_convention=c("shorthand","chain_cc"), stratify_linkage=FALSE,within_class=FALSE) {
   db_convention <- match.arg(db_convention)
+  .flag(within_class)
+  if(within_class && missing(collections)) collections <- c("total_cl","total_cs")
   collections <- .collections(collections)
-  .valid_size(min_size)
+  limits <- .set_limits(min_size,collections,within_class)
   if (is.data.frame(molecules) &&
     all(c( "Molecule", "Class", "total_cl", "total_cs") %in% colnames(molecules))
     ) {
@@ -326,13 +380,23 @@ gen_lipidsets <- function(molecules, min_size=2, collections=c("Class","total_cl
   if ("status" %in% names(df) && any(!df$istd & !df$status %in% "parsed"))
     warning("Review incomplete annotations before interpreting lipid sets")
   clean_df <- ann[!ann$istd,,drop=FALSE]
+  if(within_class && (anyNA(clean_df$Class) || any(!nzchar(trimws(clean_df$Class)))))
+    stop("Resolve missing classes before within-class enrichment")
   sets <- list()
   for (field in collections) {
     v <- as.character(clean_df[[field]])
     ok <- !is.na(v) & nzchar(trimws(v))
     if (!any(ok)) next
+    if(within_class) v[ok] <- paste(clean_df$Class[ok],v[ok],sep=":")
     members <- split(as.character(clean_df$Molecule[ok]),paste0(field,"_",v[ok]))
-    sets <- c(sets,members[lengths(members)>=min_size])
+    if(within_class) {
+      sizes <- table(clean_df$Class)
+      members <- Filter(function(p) {
+        cls <- as.character(clean_df$Class[match(p[1],clean_df$Molecule)])
+        length(p)<sizes[[cls]]
+      },members)
+    }
+    sets <- c(sets,members[lengths(members)>=limits[[field]]])
   }
   if(length(sets)) sets <- sets[order(names(sets))]
   lens <- lengths(sets) == length(unique(clean_df$Molecule))

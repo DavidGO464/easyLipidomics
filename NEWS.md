@@ -1,3 +1,12 @@
+# easyLipidomics 1.9.0
+
+- Exclude standards before differential fitting by default. Use exclude_istd=FALSE for the earlier universe. Optional trend and robust empirical Bayes moderation are available.
+- Use signed logFC (default) or moderated t for fgsea. Unsigned raw and adjusted P rankings now fail with migration instructions.
+- Add CAMERA with estimated within-set correlation and FRY with directional and mixed results. Request keep_model=TRUE for these tests.
+- Allow collection-specific set sizes and within-class analyses. Adjust across tested sets per contrast.
+- Support QC masks for feature plots and CV filtering and mean, median or QC-median PQN references.
+- Hold subjects out together with validate_mva(block=...) and report imputed cells in each partition.
+
 # easyLipidomics 1.8.1
 
 - English diagnostics retain previous function, argument and option names as aliases.

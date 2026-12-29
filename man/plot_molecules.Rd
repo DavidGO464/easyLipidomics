@@ -9,7 +9,8 @@ plot_molecules(
   type = c("cv", "sd", "boxplot"),
   measure = "Area",
   log = TRUE,
-  color = "Class"
+  color = "Class",
+  qc = NULL
 )
 }
 \arguments{
@@ -25,6 +26,8 @@ linear scale is always used, matching filter_by_cv.
 (Set FALSE for retention time). Default is \code{TRUE}}
 
 \item{color}{The column name of a row annotation to be used as color}
+
+\item{qc}{Optional QC sample IDs or complete logical mask in sample order.}
 }
 \value{
 A ggplot object.

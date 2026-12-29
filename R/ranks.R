@@ -12,7 +12,7 @@
   audit <- data.frame(contrast=character(),Molecule=character(),n=integer(),
     min_logFC=numeric(),max_logFC=numeric(),opposite=logical(),abs_tie=logical(),
     resolved=numeric(),strategy=character())
-  keep <- unique(c(keys,"Class","total_cl","total_cs","istd","status",.lm_fields,.composition_fields,rank.by))
+  keep <- unique(c(keys,"Class","total_cl","total_cs","istd","status",.lm_fields,.composition_fields,".model_index","logFC",rank.by))
   x <- x[intersect(keep,names(x))]
   if(!any(repeated)) return(list(data=x,audit=audit))
   if(method=="error") stop("Resolve duplicate molecules within each contrast before enrichment or choose duplicates explicitly")
@@ -37,4 +37,35 @@
     if(method=="max_abs" && any(audit$abs_tie)) ". Equal absolute maxima use the first input row" else "",
     ". Inspect duplicate_report.",call.=FALSE)
   list(data=x[!duplicated(x[keys]),,drop=FALSE],audit=audit)
+}
+
+.set_limits <- function(n,collections,within_class) {
+  collections <- .collections(collections)
+  if(within_class && !all(collections %in% c("total_cl","total_cs")))
+    stop("Within-class sets require total_cl or total_cs collections")
+  if(is.null(names(n))) {
+    .valid_size(n)
+    return(setNames(rep(n,length(collections)),collections))
+  }
+  if(anyDuplicated(names(n)) || !setequal(names(n),collections))
+    stop("Name one minimum size per selected collection")
+  for(value in n) .valid_size(value)
+  n[collections]
+}
+
+.model_sets <- function(g,paths,model,method) {
+  x <- model$x[g$.model_index,,drop=FALSE]
+  if(any(!is.finite(x))) stop("CAMERA and FRY need complete log intensities. Review missing data before fitting.")
+  index <- lapply(paths,match,table=as.character(g$Molecule))
+  contrast <- model$contrasts[,as.character(g$contrast[1])]
+  if(method=="camera") {
+    fit <- limma::camera(x,index,model$design,contrast=contrast,inter.gene.cor=NA_real_)
+  } else {
+    fit <- limma::fry(x,index,model$design,contrast=contrast)
+  }
+  out <- data.frame(pathway=rownames(fit),size=fit$NGenes,pval=fit$PValue,
+                    direction=fit$Direction)
+  if(method=="camera") out$correlation <- fit$Correlation
+  else out$pval_mixed <- fit$PValue.Mixed
+  out
 }

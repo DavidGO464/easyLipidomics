@@ -157,6 +157,8 @@ update_molecule_names <- function(data, old, new) {
 #' @param data LipidomicsExperiment object.
 #' CV is calculated on the linear intensity scale. Logged assays are
 #' back-transformed from log2. Use a subset of comparable QC samples.
+#' @param qc Sample IDs or logical mask for technical CV. NULL uses all samples.
+#'   All sample columns are returned for retained rows.
 #' @param cv.cutoff CV threshold (numeric).  Default is `20`.
 #' @param measure Which measure used to calculate CV, usually Area (default).
 #'
@@ -166,13 +168,15 @@ update_molecule_names <- function(data, old, new) {
 #' @examples
 #' data(data_normalized)
 #' filter_by_cv(data_normalized)
-filter_by_cv <- function(data, cv.cutoff = 20, measure = "Area") {
+filter_by_cv <- function(data, cv.cutoff = 20, measure = "Area", qc=NULL) {
   .ready(data,measure)
   if (!is.numeric(cv.cutoff) || length(cv.cutoff)!=1 || !is.finite(cv.cutoff) || cv.cutoff<0) stop("Invalid CV cutoff")
-  cv <- apply(.linear_signal(data,measure,assay(data,measure)), 1, .cv)
+  ids <- if(is.null(qc)) colnames(data) else .qc_ids(data,qc)
+  if(length(ids)<2) stop("CV requires at least two samples")
+  cv <- apply(.linear_signal(data,measure,assay(data,measure)[,ids,drop=FALSE]), 1, .cv)
   if (anyNA(cv)) warning("Excluding undefined CV for ", sum(is.na(cv)), " features")
   keep_molecules <- is.finite(cv) & cv <= cv.cutoff
-  .record(data[keep_molecules, ],"filter_cv",measure,cutoff=cv.cutoff,removed=rownames(data)[!keep_molecules])
+  .record(data[keep_molecules, ],"filter_cv",measure,cutoff=cv.cutoff,cv_samples=ids,cv=cv,removed=rownames(data)[!keep_molecules])
 }
 
 utils::globalVariables(c("new_names"))

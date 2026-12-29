@@ -9,6 +9,7 @@
 #' @param measure Which measure to use as intensity, usually Area,
 #'   Area Normalized or Height. Default is `Area`
 #' @param log Whether values should be log2 transformed. Default is `TRUE`
+#' @param qc Optional QC sample IDs or complete mask in sample order.
 #' @param color The column name of a sample annotation to be used as color
 #'
 #' @return A ggplot object.
@@ -24,11 +25,15 @@
 #'   measure = "Retention Time", log = FALSE
 #' )
 plot_samples <- function(data, type = c("tic", "boxplot"),
-  measure = "Area", log = TRUE, color=NULL) {
+  measure = "Area", log = TRUE, color=NULL, qc=NULL) {
   stopifnot(inherits(data, "LipidomicsExperiment"))
   validObject(data)
   type <- match.arg(type)
   .flag(log)
+  if (!is.null(qc)) {
+    ids <- .qc_ids(data,qc)
+    data <- data[,ids]
+  }
   dlong <- to_long_format(data, measure)
   original_measure <- measure <- sym(measure)
   if (log && type!="tic") {
@@ -288,6 +293,7 @@ plot_trend <- function(de_results, annotation = c("length", "unsat"),
 #' @param type plot type, either `cv`, `sd` or `boxplot`. Default is `cv`.
 #' @param measure Which measure to plot the distribution of: usually Area,
 #'   Area Normalized or Height. Default is `Area`
+#' @param qc Optional QC sample IDs or complete logical mask in sample order.
 #' @param log Whether to log2-transform SD or boxplot input. For CV, the
 #'   linear scale is always used, matching filter_by_cv.
 #'   (Set FALSE for retention time). Default is `TRUE`
@@ -316,11 +322,16 @@ plot_trend <- function(de_results, annotation = c("length", "unsat"),
 #' plot_molecules(d_istd_qc, "boxplot")
 #' plot_molecules(d_istd_qc, "boxplot", "Retention Time", log = FALSE)
 plot_molecules <- function(data, type = c("cv", "sd", "boxplot"),
-  measure = "Area", log = TRUE, color = "Class") {
+  measure = "Area", log = TRUE, color = "Class", qc=NULL) {
   stopifnot(inherits(data, "LipidomicsExperiment"))
   validObject(data)
   type <- match.arg(type)
   .flag(log)
+  if (!is.null(qc)) {
+    ids <- .qc_ids(data,qc)
+    if(type!="boxplot" && length(ids)<2) stop("CV and SD require at least two QC samples")
+    data <- data[,ids]
+  }
   dlong <- to_long_format(data, measure)
   if (type=="cv") {
     .ready(data,measure)

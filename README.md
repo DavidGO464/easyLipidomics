@@ -6,7 +6,9 @@
 
 **We built easyLipidomics to make the decisions behind a lipidomics result visible and reproducible.** Two names can describe the same lipid. A class may lack a matching internal standard. A model can separate groups in a plot yet perform poorly on new samples. We wanted researchers to see these issues early, choose how to handle them and keep a record of what changed.
 
-**New in 1.8.0.** Compare lipid richness and relative MS signal across classes and experimental groups. In the bundled Skyline example, LPC accounts for 8.4% of retained annotations and 48.6% of measured signal. Signal shares depend on ionization efficiency and do not establish molar fractions.
+**Local 1.9.0 build.** [Run the statistical example](inst/robustness-demo.R) or [read the manual](inst/USER-GUIDE.md). Use the supplied source archive for these features. The published 1.8.0 release predates them. Differential testing now excludes internal standards by default. Choose moderated t rankings, CAMERA or FRY, within-class sets, QC-based PQN and subject-blocked validation.
+
+**Composition in 1.8.0.** Compare lipid richness and relative MS signal across classes and experimental groups. In the bundled Skyline example, LPC accounts for 8.4% of retained annotations and 48.6% of measured signal. Signal shares depend on ionization efficiency and do not establish molar fractions.
 
 [Run the four-figure example](inst/composition-demo.R) · [Review calculations and exclusions](inst/USER-GUIDE.md#comparing-richness-and-relative-signal-in-180) · [Install v1.8.0](#install-from-github)
 
@@ -178,7 +180,7 @@ Inspect patterns across carbon count and unsaturation before interpreting enrich
 
 After excluding unresolved annotations and potential overlaps, **254 signals** (including 23 of the 25 SM signals) entered the ranked background, including signals below the volcano thresholds. The analysis tested 45 sets across six collections. Red outlines identify sets with adjusted P below 0.05. Tied ranks can affect the estimates.
 
-**Why do the manual and gallery show different counts?** The [manual](inst/USER-GUIDE.md) reports the QC screen but retains all rows for differential analysis and tests three set collections. This gallery applies the filter, excludes standards before differential testing and tests six collections together. Those choices affect the tested features and adjusted probabilities.
+**Why do the manual and gallery show different counts?** The [manual](inst/USER-GUIDE.md) reports the QC screen but retains all non-standard rows for differential analysis and tests three set collections. This gallery applies the filter, excludes standards before differential testing and tests six collections together. Those choices affect the tested features and adjusted probabilities.
 
 ## Install from GitHub
 
@@ -201,7 +203,7 @@ if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocMana
 BiocManager::install(c("SummarizedExperiment", "jsonlite", "data.table", "S4Vectors",
   "rlang", "dplyr", "tidyr", "forcats", "ggplot2", "limma", "fgsea", "ropls",
   "imputeLCMD", "magrittr", "ggrepel", "plotly"), update = FALSE)
-install.packages("easyLipidomics_1.8.0.tar.gz", repos = NULL, type = "source")
+install.packages("easyLipidomics_1.9.0.tar.gz", repos = NULL, type = "source")
 ~~~
 
 ## Try it in R

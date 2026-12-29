@@ -9,7 +9,8 @@ plot_samples(
   type = c("tic", "boxplot"),
   measure = "Area",
   log = TRUE,
-  color = NULL
+  color = NULL,
+  qc = NULL
 )
 }
 \arguments{
@@ -23,6 +24,8 @@ Area Normalized or Height. Default is \code{Area}}
 \item{log}{Whether values should be log2 transformed. Default is \code{TRUE}}
 
 \item{color}{The column name of a sample annotation to be used as color}
+
+\item{qc}{Optional QC sample IDs or complete mask in sample order.}
 }
 \value{
 A ggplot object.

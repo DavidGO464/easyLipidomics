@@ -4,8 +4,10 @@
 #' The PQN method determines a dilution factor for each sample by comparing
 #' the distribution of quotients between samples and a reference spectrum,
 #' followed by sample normalization using this dilution factor.
-#' The reference spectrum in this method is the average lipid abundance of all
-#' samples (excluding blanks).
+#' The default is the arithmetic mean of retained samples.
+#' @param reference Mean, median, or median of retained QC samples.
+#' @param qc For reference = "qc", sample IDs or a complete logical mask
+#'   in original sample order. Selecting a reference does not remove samples.
 #'
 #' Input must be linear. NA is retained, NaN, infinity and negative
 #' intensities are rejected. Logging requires positive values and uses
@@ -42,17 +44,25 @@
 #'   measure = "Area", exclude = "blank", log = TRUE
 #' )
 normalize_pqn <- function(data, measure = "Area",
-                          exclude = "blank", log = TRUE) {
+                          exclude = "blank", log = TRUE,
+                          reference=c("mean","median","qc"), qc=NULL) {
+  reference <- match.arg(reference)
+  if (!is.null(qc) && reference!="qc") stop("Specify reference='qc' when supplying qc")
+  ids <- if(reference=="qc") .qc_ids(data,qc)
   data <- .prenormalize_check(data, measure, exclude)
   m <- assay(data, measure)
-
-  ref <- rowMeans(m, na.rm=TRUE)
+  ids <- if(reference=="qc") intersect(colnames(data),ids) else colnames(data)
+  if (!length(ids)) stop("No QC reference samples remain after exclusion")
+  pool <- m[,ids,drop=FALSE]
+  ref <- if(reference=="mean") rowMeans(pool,na.rm=TRUE) else
+    apply(pool,1,stats::median,na.rm=TRUE)
   ok <- is.finite(ref) & ref > 0
   if (!any(ok)) stop("No positive PQN reference")
   factors <- apply(m[ok,,drop=FALSE] / ref[ok], 2, median, na.rm=TRUE)
   if (any(!is.finite(factors) | factors<=0)) stop("Invalid PQN dilution factor")
   assay(data,measure) <- sweep(m, 2, factors, "/")
-  .finish_norm(.record(data,"PQN",measure, log2_transform=log, factors=factors, reference=ref), measure, log)
+  .finish_norm(.record(data,"PQN",measure, log2_transform=log, factors=factors, reference=ref,
+    reference_method=reference,reference_samples=ids,unused_reference=rownames(m)[!ok]), measure, log)
 }
 
 #' Normalize each class by its corresponding internal standard(s).
@@ -180,4 +190,18 @@ normalize_istd <- function(data, measure = "Area",
     if (all(exclude)) stop("You cannot exclude all samples.")
   } else exclude <- rep(FALSE,ncol(data))
   exclude
+}
+
+.qc_ids <- function(data,qc) {
+  ids <- colnames(data)
+  .ids(ids,"sample")
+  if (is.logical(qc) && is.null(dim(qc))) {
+    if (length(qc)!=length(ids) || anyNA(qc) ||
+        (!is.null(names(qc)) && !identical(names(qc),ids)))
+      stop("Supply a complete QC mask in sample order")
+    qc <- ids[qc]
+  }
+  if (!is.character(qc) || !length(qc) || anyNA(qc) || anyDuplicated(qc) ||
+      !all(qc %in% ids)) stop("Specify QC samples by valid unique IDs or a logical mask")
+  ids[ids %in% qc]
 }

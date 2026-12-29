@@ -42,7 +42,12 @@ test_that("preprocessing is learned inside each split",{
   d2 <- d
   assay(d2)[1:6,a$test] <- 1e6
   altered <- validate_mva(d2,"g",folds=3,repeats=2)
-  expect_identical(a,altered$splits[[1]])
+  # Overwriting held-out cells can change the held-out missing count only.
+  changed <- altered$splits[[1]]
+  expect_equal(unname(changed$imputed["test"]),sum(is.na(assay(d2)[changed$features,changed$test])))
+  expect_equal(unname(a$imputed["test"]),sum(is.na(assay(d)[a$features,a$test])))
+  changed$imputed["test"] <- a$imputed["test"]
+  expect_identical(a,changed)
   p <- v$predictions
   expect_equal(v$metrics$accuracy,as.numeric(tapply(p$observed==p$predicted,p$iteration,mean)))
   for(m in c("PLS-DA","OPLS-DA")){

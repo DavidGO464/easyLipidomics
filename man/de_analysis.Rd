@@ -7,9 +7,28 @@
 \alias{plot_results_volcano}
 \title{Differential analysis of lipids between sample groups}
 \usage{
-de_analysis(data, ..., measure = "Area", group_col = NULL)
+de_analysis(
+  data,
+  ...,
+  measure = "Area",
+  group_col = NULL,
+  exclude_istd = TRUE,
+  trend = FALSE,
+  robust = FALSE,
+  keep_model = FALSE
+)
 
-de_design(data, design, ..., coef = NULL, measure = "Area")
+de_design(
+  data,
+  design,
+  ...,
+  coef = NULL,
+  measure = "Area",
+  exclude_istd = TRUE,
+  trend = FALSE,
+  robust = FALSE,
+  keep_model = FALSE
+)
 
 significant_molecules(de.results, p.cutoff = 0.05, logFC.cutoff = 1)
 
@@ -35,6 +54,15 @@ expressions, specifying contrasts. These are passed to
 
 \item{group_col}{Name of the column containing sample groups. If not
 provided, defaults to first sample annotation column.}
+
+\item{exclude_istd}{Exclude internal standards before fitting and adjustment.}
+
+\item{trend}{Allow the empirical Bayes prior variance to vary with intensity.}
+
+\item{robust}{Robust empirical Bayes moderation. Requires statmod.}
+
+\item{keep_model}{Retain sample-level log intensities and contrasts for
+CAMERA and FRY. Disabled by default. Do not share this attribute inadvertently.}
 
 \item{design}{Design matrix generated from \code{\link[=model.matrix]{model.matrix()}},
 or a design formula.}

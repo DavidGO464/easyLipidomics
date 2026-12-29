@@ -1,4 +1,4 @@
-# easyLipidomics 1.8.0 | User manual
+# easyLipidomics 1.9.0 | User manual
 
 [Project](https://github.com/DavidGO464/easyLipidomics) · [Release files](https://github.com/DavidGO464/easyLipidomics/releases/tag/v1.8.0) · [Report a problem](https://github.com/DavidGO464/easyLipidomics/issues)
 
@@ -8,15 +8,15 @@
 
 ## 1. Installation and first plot
 
-Use a current release of R with its matching Bioconductor release. Run the following in the R console. Installing from source may require Rtools on Windows, Xcode command line tools on macOS or development libraries on Linux.
+Select the supplied 1.9.0 source archive in the second command. Use a current release of R with its matching Bioconductor release. Run the following in the R console. Installing from source may require Rtools on Windows, Xcode command line tools on macOS or development libraries on Linux.
 
 ~~~text
 install.packages(c("BiocManager", "remotes"))
-BiocManager::install("DavidGO464/easyLipidomics@v1.8.0", ask = FALSE, update = FALSE)
-BiocManager::install(c("ggrepel", "plotly", "withr", "missForest"), update = FALSE)
+remotes::install_local(file.choose(), upgrade = "never", repos = BiocManager::repositories())
+BiocManager::install(c("ggrepel", "plotly", "withr", "missForest", "statmod"), update = FALSE)
 ~~~
 
-The third line installs optional features. To use the downloaded R archive with dependencies in place, run `install.packages(file.choose(), repos = NULL, type = "source")` and select easyLipidomics_1.8.0.tar.gz. Use the README for the full dependency list. Start a fresh R session without lipidr or earlier development builds. They register the same S4 class.
+The third line installs optional features. To use the downloaded R archive with dependencies in place, run `install.packages(file.choose(), repos = NULL, type = "source")` and select easyLipidomics_1.9.0.tar.gz. Use the README for the full dependency list. Start a fresh R session without lipidr or earlier development builds. They register the same S4 class.
 
 ~~~r
 library(easyLipidomics)
@@ -32,7 +32,7 @@ print(plot_results_volcano(quick, highlight = "SM"))
 print(volcano_summary(quick, highlight = "SM"))
 ~~~
 
-Expect 278 rows and 56 samples in the bundled object. The contrast subtracts NormalDiet_water from HighFat_water. A positive coefficient corresponds to higher log2 abundance in HighFat_water. There are 27 sphingomyelin signals in this example. The plot uses the full differential table as context.
+Expect 278 rows and 56 samples in the bundled object. The contrast subtracts NormalDiet_water from HighFat_water. A positive coefficient corresponds to higher log2 abundance in HighFat_water. There are 26 non-standard sphingomyelin signals in this example. The plot uses the full differential table as context.
 
 To find the files after installation, run `system.file("USER-GUIDE.md", package = "easyLipidomics")` and `system.file("walkthrough.R", package = "easyLipidomics")`. Use `help(package = "easyLipidomics")` for the function index and `?easyLipidomics::lsea` for individual arguments.
 
@@ -102,7 +102,7 @@ print(audit$checks)
 print(lipid_report(s, "pending"))
 print(lipid_report(s, "duplicates"))
 print(lipid_report(s, "overlap"))
-qc_pass <- filter_by_cv(s[, s$group == "QC"], cv.cutoff = 20)
+qc_pass <- filter_by_cv(s, cv.cutoff = 20, qc = s$group == "QC")
 print(nrow(qc_pass))
 ~~~
 
@@ -248,12 +248,12 @@ volcano <- plot_results_volcano(de, highlight = "SM",
 print(volcano)
 sm <- volcano_summary(de, highlight = "SM", logFC.cutoff = 1, p.cutoff = 0.05)
 print(sm)
-stopifnot(nrow(de) == 278, sm$n == 27, sm$higher == 10, sm$lower == 0)
+stopifnot(nrow(de) == 268, sm$n == 26, sm$higher == 10, sm$lower == 0)
 ~~~
 
 The example fits the group model to the retained samples and tests the named contrast. A logFC of +1 is a twofold increase, while −1 is a halving. The volcano uses strict thresholds of adjusted P below 0.05 and absolute logFC above 1. Highlighting colors the whole class. Filled symbols satisfy both criteria and hollow symbols show the rest of the class. Altering a display cutoff does not refit the model.
 
-Here 10 of 27 SM signals meet the criteria in the positive direction. The median across all 27 is approximately +0.68. That median describes the class. It is not a class-level significance test. The number of tested rows can include standards. Review the feature universe before fitting your own model.
+Here 10 of 26 SM signals meet the criteria in the positive direction. The median across all 26 is approximately +0.68. That median describes the class. It is not a class-level significance test. Both differential functions remove internal standards before model fitting and BH correction. Set `exclude_istd = FALSE` to reproduce the previous behavior. Check `attr(de, "fit_settings")` for excluded IDs.
 
 ### An explicit design
 
@@ -270,8 +270,24 @@ Use covariates only when supported by your study design. Check rank, reference l
 
 ## 8. Test lipid sets with a declared background
 
+See [the statistical workflow](robustness-demo.R) for an executable example. Prespecify the question and eligible background before examining the results.
+
+| Choice | Interpretation |
+|---|---|
+| `method="fgsea"` | Exploratory preranked analysis. Random feature sets do not preserve dependence among co-regulated lipids. |
+| `method="camera"` | Competitive test against other eligible lipids with residual correlation estimated per set. Estimates can be unstable for small sets. |
+| `method="fry"` | Self-contained test of change in a set. The directional and mixed-direction hypotheses have separate BH families. |
+| `within_class=TRUE` | Analyze intact carbon or unsaturation groups inside each class. For competitive methods the background becomes the other eligible lipids in that class. |
+
+For CAMERA and FRY, fit a one-degree-of-freedom contrast with `keep_model=TRUE`. This retains sample-level measurements in the returned object, also reachable through enrichment results. Do not share the RDS without checking its contents. Preserve feature IDs and model attributes when subsetting. Missing intensities require review. Resolve duplicates before fitting. Both methods refit the selected matrix with the design and contrast. Differential `trend` and `robust` options affect moderated t statistics but do not transfer to these separate tests. Neither method reports an NES.
+
+Use `min_size=5` for a common limit or, for example, `min_size=c(total_cl=4,total_cs=5)` with within-class sets. The compatibility default is two. Size is counted after exclusions. Adjustments span tested sets across classes and collections separately for each contrast. They do not cover repeated analysis choices.
+
+For technical CV use `qc` on `filter_by_cv()` or `plot_molecules()`. Filtering retains all columns. For PQN choose `reference="mean"` (default), `"median"` or `"qc"` with the same sample mask. QC reference medians use retained QC samples. Exclude blanks during normalization and remove QC columns afterwards. Review reference sample IDs, factors and unusable features using `processing_history(x, TRUE)`.
+
+
 ~~~r
-a <- lipid_report(d)
+a <- lipid_report(d[!rowData(d)$istd, ])
 stopifnot(identical(as.character(a$Molecule), as.character(de$Molecule)))
 eligible <- a$status == "parsed" & !a$possible_overlap & !a$istd
 print(table(eligible))
@@ -302,7 +318,7 @@ For two identical names with logFC values −3 and +1 in one contrast, these are
 
 These strategies summarize signed rankings. They do not recompute adjusted probabilities or resolve conflicting annotations. Opposing signs deserve review. Exact repeats differ from possible overlap between a sum composition and a chain assignment. Use `allow_overlap = TRUE` only when distinct measurements have been verified. Record that decision.
 
-Omitting nperm uses multilevel fgsea. Passing `nperm = 10000` explicitly selects the simple permutation algorithm. A method change can alter estimates. Choose it before inspecting results. Raw or adjusted P values have no effect direction and larger values rank first.
+Omitting nperm uses multilevel fgsea. Passing `nperm = 10000` explicitly selects the simple permutation algorithm. A method change can alter estimates. Choose it before inspecting results. Unsigned P value rankings are rejected. Use `rank.by = "t"` for the signed moderated statistic, or the default signed logFC for an effect-size ranking.
 
 ### Changing the grouping
 
@@ -354,7 +370,7 @@ stopifnot(nrow(cv$predictions) == 66,
           all(table(cv$predictions$iteration, cv$predictions$sample) == 1))
 ~~~
 
-There are 22 samples in this pair of groups. Each is held out once per repeat, giving 66 predictions from 22 independent units if the samples are independent. Repeats are not additional subjects. The function estimates preprocessing within each training split, including optional PQN, mean imputation and variance filtering. Scaling is fitted by the model. The workflow does not validate prior whole-dataset feature selection, ISTD normalization or missForest. Repeated visits, related subjects or clustered sites require appropriate blocked splits. Hyperparameter selection needs nested validation or independent data.
+There are 22 samples in this pair of groups. Each is held out once per repeat, giving 66 predictions from 22 independent units if the samples are independent. Repeats are not additional subjects. The function estimates preprocessing within each training split, including optional PQN, mean imputation and variance filtering. Scaling is fitted by the model. The workflow does not validate prior whole-dataset feature selection, ISTD normalization or missForest. For repeated visits use `block = "subject_id"` with a subject column in colData. Metrics weight samples equally. The outer folds hold subjects out together. Internal ropls diagnostics do not use these folds. Hyperparameter selection needs nested validation or independent data.
 
 ## 10. Save, inspect and reproduce
 

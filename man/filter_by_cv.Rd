@@ -4,7 +4,7 @@
 \alias{filter_by_cv}
 \title{Remove molecules with CV larger that a threshold}
 \usage{
-filter_by_cv(data, cv.cutoff = 20, measure = "Area")
+filter_by_cv(data, cv.cutoff = 20, measure = "Area", qc = NULL)
 }
 \arguments{
 \item{data}{LipidomicsExperiment object.
@@ -14,6 +14,9 @@ back-transformed from log2. Use a subset of comparable QC samples.}
 \item{cv.cutoff}{CV threshold (numeric).  Default is \code{20}.}
 
 \item{measure}{Which measure used to calculate CV, usually Area (default).}
+
+\item{qc}{Sample IDs or logical mask for technical CV. NULL uses all samples.
+All sample columns are returned for retained rows.}
 }
 \value{
 LipidomicsExperiment object with molecules filtered.

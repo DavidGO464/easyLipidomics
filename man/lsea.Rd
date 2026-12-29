@@ -9,14 +9,16 @@
 \usage{
 lsea(
   de.results,
-  rank.by = c("logFC", "P.Value", "adj.P.Val"),
+  rank.by = c("logFC", "t", "P.Value", "adj.P.Val"),
   min_size = 2,
   ...,
   allow_overlap = FALSE,
   duplicates = "error",
   collections = c("Class", "total_cl", "total_cs"),
   db_convention = c("shorthand", "chain_cc"),
-  stratify_linkage = FALSE
+  stratify_linkage = FALSE,
+  method = c("fgsea", "camera", "fry"),
+  within_class = FALSE
 )
 
 significant_lipidsets(enrich.results, p.cutoff = 0.05, size.cutoff = 2)
@@ -36,15 +38,14 @@ plot_enrichment(
 \item{de.results}{Output of \code{\link[=de_analysis]{de_analysis()}}.
 Internal standards are excluded from both the background and sets.
 Duplicate handling is per contrast and exact molecule name.
-Annotations must be consistent across contrasts. Raw and adjusted
-p-values must be between 0 and 1 inclusive. Higher values rank first and do not
-indicate direction of regulation. Prefer logFC for signed rankings.
+Annotations must be consistent across contrasts. Unsigned p values
+cannot be used for ranking. Use signed logFC or moderated t.
 Supplying nperm selects fgseaSimple. Without it fgsea uses multilevel.}
 
-\item{rank.by}{Statistic used to rank the lipid list.  Default is \code{logFC}.}
+\item{rank.by}{Signed logFC (default) or moderated t for fgsea.}
 
 \item{min_size}{Minimum number of molecules in a set to be included
-in enrichment.}
+in enrichment. Use one integer or a named vector by selected collection.}
 
 \item{...}{Extra parameters passed to \code{\link[fgsea:fgsea]{fgsea::fgsea()}}.}
 
@@ -67,6 +68,16 @@ vinyl bonds. Unknown counts are omitted from unsaturation groups.}
 \item{stratify_linkage}{Split Class by linkage. Length and unsaturation sets
 remain pooled. Stratified trends are faceted by class and linkage.}
 
+\item{method}{fgsea for exploratory preranked tests, camera for competitive
+testing with a residual correlation estimate per set, or fry for a
+self-contained rotation approximation. The latter two require differential
+results computed with keep_model=TRUE and complete intensities. They use
+the design and contrast directly, not the moderated rankings. They do not
+inherit robust or trend moderation from differential testing.}
+
+\item{within_class}{Test length and unsaturation separately in each class,
+with that class as the background. Adjust jointly across classes per contrast.}
+
 \item{enrich.results}{Output of \code{\link[=lsea]{lsea()}}.}
 
 \item{p.cutoff}{Significance threshold.  Default is \code{0.05}.}
@@ -83,8 +94,9 @@ adj.P.Val. Default is \code{logFC}.}
 \item{annotation}{Which lipid set collection to plot.}
 }
 \value{
-\code{lsea} returns enrichment results (data.frame) as returned from
-\code{\link[fgsea:fgsea]{fgsea::fgsea()}}.
+\code{lsea} returns set, contrast, size, pval and padj plus method-specific
+results. Only fgsea reports NES. FRY uses directional p values for padj.
+BH adjustment covers all tested sets within a contrast.
 The results also contain the following attributes: \itemize{
 \item de.results    Original de.results input.
 \item duplicate_report   One audit row per repeated name and contrast.

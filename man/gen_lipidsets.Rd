@@ -9,14 +9,15 @@ gen_lipidsets(
   min_size = 2,
   collections = c("Class", "total_cl", "total_cs"),
   db_convention = c("shorthand", "chain_cc"),
-  stratify_linkage = FALSE
+  stratify_linkage = FALSE,
+  within_class = FALSE
 )
 }
 \arguments{
 \item{molecules}{Lipid names or an annotated table.}
 
 \item{min_size}{Minimum number of molecules in a set to be included
-in enrichment.}
+in enrichment. Use one integer or a named vector by selected collection.}
 
 \item{collections}{Set families as described in \code{\link[=lsea]{lsea()}}.}
 
@@ -25,6 +26,9 @@ vinyl bonds. Unknown counts are omitted from unsaturation groups.}
 
 \item{stratify_linkage}{Split Class by linkage. Length and unsaturation sets
 remain pooled. Stratified trends are faceted by class and linkage.}
+
+\item{within_class}{Create length and unsaturation sets within classes.
+Sets covering the entire class are excluded.}
 }
 \value{
 List of lipid sets

@@ -17,11 +17,12 @@ validate_mva(
   log2_transform = TRUE,
   predI = if (method == "PLS-DA") 2L else 1L,
   orthoI = if (method == "PLS-DA") 0L else 1L,
-  scaleC = c("standard", "pareto", "center", "none")
+  scaleC = c("standard", "pareto", "center", "none"),
+  block = NULL
 )
 }
 \arguments{
-\item{data}{A summarized LipidomicsExperiment of independent samples.
+\item{data}{A summarized LipidomicsExperiment with independent subjects.
 Supply unnormalized linear intensities before global preprocessing.}
 
 \item{group_col}{Name of response column. Numeric for OPLS.}
@@ -47,6 +48,11 @@ Supply unnormalized linear intensities before global preprocessing.}
 \item{orthoI}{Fixed orthogonal components. Zero for PLS-DA and one otherwise by default.}
 
 \item{scaleC}{Scaling method passed to ropls.}
+
+\item{block}{Optional sample metadata column naming independent subjects.
+All visits of a subject stay together, including subjects changing classes.
+Each class needs at least as many distinct subjects as folds. Scores weight
+samples equally, so subjects with more visits contribute more predictions.}
 }
 \value{
 List with predictions, per-repeat metrics, split audit and settings.
@@ -58,7 +64,7 @@ Repeated out-of-fold validation of fixed supervised models
 }
 \details{
 Excludes internal standards. Select biological samples explicitly.
-No automatic blank filtering, component tuning, group blocking or global imputation.
+No automatic blank filtering, component tuning or global imputation.
 Training means impute both partitions on the analysis scale. Training-only
 variance filters and scaling are learned separately in each split.
 The internal ropls Q2 is not used. Do not tune on these predictions.

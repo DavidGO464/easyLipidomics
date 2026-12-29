@@ -3,3 +3,5 @@
 ^CITATION\.cff$
 ^CONTRIBUTING\.md$
 ^gallery$
+
+^\.git$

@@ -220,7 +220,7 @@ add_sample_annotation <- function(data, annot_file) {
 
   ret <- original_data %>% mutate(TransitionId=seq_len(n()))
   ret <- ret %>%
-    gather("sample.measure", "value", sample_cols) %>%
+    gather("sample.measure", "value", dplyr::all_of(sample_cols)) %>%
     separate(
       sample.measure,
       into = c("Sample", "measure"),

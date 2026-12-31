@@ -31,3 +31,10 @@ LipidomicsExperiment object
 \description{
 Constructor for Lipidomics experiment from list of assays
 }
+\examples{
+data(data_normalized)
+small <- data_normalized[1:4, 1:3]
+copy <- LipidomicsExperiment(assays(small), metadata(small),
+                             colData(small), rowData(small))
+dim(copy)
+}

@@ -49,3 +49,7 @@ Set options(easyLipidomics.style=lipid_style(...)) for the current session.
 Restore defaults with options(easyLipidomics.style=NULL). Output remains editable
 with ggplot2 in static mode. Plotly uses the same source but may differ.
 }
+\examples{
+style <- lipid_style(theme = "publication", legend = "right")
+style$legend
+}

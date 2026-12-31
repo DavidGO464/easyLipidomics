@@ -26,6 +26,16 @@
 #' @return List with predictions, per-repeat metrics, split audit and settings.
 #' Balanced accuracy is the unweighted mean of class recalls. Regression
 #' Q2 uses squared errors relative to each training split response mean.
+#' @examples
+#' # Simulated data illustrate the split, not predictive performance.
+#' set.seed(2601)
+#' x <- matrix(rlnorm(24 * 32, 4), 24, dimnames = list(
+#'   paste("PC", paste0(30:53, ":", 0:3)), paste0("sample", 1:32)))
+#' d <- as_lipidomics_experiment(x)
+#' d$subject <- rep(1:16, each = 2)
+#' d$arm <- rep(c("A", "B"), each = 16)
+#' cv <- validate_mva(d, "arm", block = "subject", folds = 4, repeats = 1)
+#' cv$metrics
 #' @export
 validate_mva <- function(data,group_col,method=c("PLS-DA","OPLS-DA","OPLS"),
                          groups=NULL,measure="Area",folds=5L,repeats=3L,seed=2601L,

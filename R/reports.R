@@ -107,6 +107,11 @@ processing_history <- function(data,detailed=FALSE) {
 #' Tables, annotations, sample metadata and recorded history are exported as CSV.
 #' Static ggplot graphics are exported to PDF. Other objects including interactive
 #' graphics are preserved in the RDS. Review identifiers before sharing.
+#' @examples
+#' path <- tempfile("lipid-results-")
+#' export_results(list(features = data.frame(Molecule = "PC 34:1")), path)
+#' list.files(path)
+#' unlink(path, recursive = TRUE)
 #' @export
 export_results <- function(results,path="easyLipidomics_results") {
   if(!is.list(results)||is.data.frame(results)||!length(results)||

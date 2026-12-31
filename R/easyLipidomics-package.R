@@ -3,7 +3,7 @@
 #' @import SummarizedExperiment
 NULL
 
-#' Analysis workflow for targeted lipidomics
+#' Analysis of targeted and untargeted lipidomics data
 #'
 #' `easyLipidomics` implements a series of functions to facilitate inspection,
 #' analysis and visualization of targeted lipidomics datasets. `easyLipidomics`
@@ -18,14 +18,12 @@ NULL
 #' control of samples and measured lipids. Normalization methods with and
 #' without internal standards are also supported.
 #'
-#' Differential analysis can be performed using any of the loaded clinical
-#' variables, which can be readily visualized as volcano plots. A novel lipid
-#' set enrichment analysis (LSEA) is implemented to detect preferential
-#' enrichment of certain lipid classes, total chain lengths or unsaturation
-#' patterns. Plots for the visualization of enrichment results are also
-#' implemented.
+#' Compare groups with linear models and inspect estimated effects in volcano
+#' plots. Lipid set enrichment analysis tests classes, chain lengths and
+#' unsaturation groups. Choose a ranked, competitive or self-contained test
+#' according to the hypothesis. See the installed vignettes for worked examples.
 #'
-#' @author David Guardamino Ojeda (maintainer), Ahmed Mohamed and Jeffrey Molendijk
+#' @author David Guardamino Ojeda (maintainer). Original lipidr code by Ahmed Mohamed and Jeffrey Molendijk.
 #' @name easyLipidomics-package
 #' @docType package
 #' @aliases easyLipidomics easyLipidomics-package

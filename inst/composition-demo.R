@@ -1,4 +1,4 @@
-# easyLipidomics 1.9.0. Run in a fresh session from a writable directory.
+# easyLipidomics 1.9.1. Run in a fresh session from a writable directory.
 library(easyLipidomics)
 stopifnot(packageVersion("easyLipidomics") >= "1.9.0")
 folder <- system.file("extdata",package="easyLipidomics")

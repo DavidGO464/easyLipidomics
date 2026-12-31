@@ -90,6 +90,8 @@
 #' @param data A character vector, an annotation table or a LipidomicsExperiment.
 #' @param level Classification level. Unassigned features are shown separately.
 #' @return A bar chart counting rows, including repeats and standards.
+#' @examples
+#' plot_lipid_counts(c("PC 34:1", "PE 36:2", "PC 36:1"), level = "Class")
 #' @export
 plot_lipid_counts <- function(data,level=c("Category","Main_class","Subclass","Class")) {
   level <- match.arg(level)

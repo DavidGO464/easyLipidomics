@@ -15,6 +15,9 @@
 #' @param max_labels Maximum axis labels on dense categorical axes. All values
 #' remain in the plot. Use Inf to show every label.
 #' @return A list for the easyLipidomics.style option.
+#' @examples
+#' style <- lipid_style(theme = "publication", legend = "right")
+#' style$legend
 #' @export
 lipid_style <- function(palette=c("#226696","#C45A30","#158273","#845A99",
   "#B6821E","#B44D70","#497C50","#4B537D","#918776","#447F96","#775040","#68717E"),

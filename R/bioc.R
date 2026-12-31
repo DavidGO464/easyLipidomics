@@ -54,6 +54,12 @@ setValidity("LipidomicsExperiment", function(object) {
 #'   }
 #'
 #' @return LipidomicsExperiment object
+#' @examples
+#' data(data_normalized)
+#' small <- data_normalized[1:4, 1:3]
+#' copy <- LipidomicsExperiment(assays(small), metadata(small),
+#'                              colData(small), rowData(small))
+#' dim(copy)
 #' @export
 LipidomicsExperiment <- function(assay_list, metadata,
                               colData = NULL, rowData = NULL) {
@@ -80,6 +86,11 @@ LipidomicsExperiment <- function(assay_list, metadata,
 #' @param normalized Whether the data is normalized
 #'
 #' @return LipidomicsExperiment
+#' @examples
+#' x <- matrix(c(10, 15, 12, 18), nrow = 2,
+#'             dimnames = list(c("PC 34:1", "PE 36:2"), c("A", "B")))
+#' d <- as_lipidomics_experiment(x)
+#' assay(d, "Area")
 #' @export
 as_lipidomics_experiment <- function(df, logged = FALSE, normalized = FALSE) {
   if (!is.data.frame(df) && !is.matrix(df)) {

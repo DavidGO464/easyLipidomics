@@ -20,3 +20,6 @@ A bar chart counting rows, including repeats and standards.
 \description{
 Count measured features by LIPID MAPS name
 }
+\examples{
+plot_lipid_counts(c("PC 34:1", "PE 36:2", "PC 36:1"), level = "Class")
+}

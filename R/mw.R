@@ -9,6 +9,14 @@
 #' @return A summary data frame, or a LipidomicsExperiment (list if requested).
 #'   Workbench scale is unverified. Inspect units and confirm transformation
 #'   and normalization via set_logged and set_normalized before analysis.
+#' @examples
+#' # Read a local Workbench matrix with no network connection.
+#' path <- tempfile(fileext = ".txt")
+#' writeLines(c("Samples\tA\tB", "Factors\tGroup:X\tGroup:Y",
+#'              "PC 34:1\t1\t2", "PE 36:2\t3\t4"), path)
+#' x <- read_mw_datamatrix(path)
+#' unlink(path)
+#' assay(x, "Area")
 #' @export
 list_mw_studies <- function(keyword="lipid") {
   .mw_summary(.mw_lines(paste0(.mw_url,"study_title/",

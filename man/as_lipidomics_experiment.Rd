@@ -23,3 +23,9 @@ LipidomicsExperiment
 \description{
 Convert data.frame/matrix to LipidomicsExperiment
 }
+\examples{
+x <- matrix(c(10, 15, 12, 18), nrow = 2,
+            dimnames = list(c("PC 34:1", "PE 36:2"), c("A", "B")))
+d <- as_lipidomics_experiment(x)
+assay(d, "Area")
+}

@@ -4,7 +4,7 @@
 \name{easyLipidomics-package}
 \alias{easyLipidomics-package}
 \alias{easyLipidomics}
-\title{Analysis workflow for targeted lipidomics}
+\title{Analysis of targeted and untargeted lipidomics data}
 \description{
 \code{easyLipidomics} implements a series of functions to facilitate inspection,
 analysis and visualization of targeted lipidomics datasets. \code{easyLipidomics}
@@ -20,12 +20,10 @@ generates various plots, such as PCA score plots and box plots, for quality
 control of samples and measured lipids. Normalization methods with and
 without internal standards are also supported.
 
-Differential analysis can be performed using any of the loaded clinical
-variables, which can be readily visualized as volcano plots. A novel lipid
-set enrichment analysis (LSEA) is implemented to detect preferential
-enrichment of certain lipid classes, total chain lengths or unsaturation
-patterns. Plots for the visualization of enrichment results are also
-implemented.
+Compare groups with linear models and inspect estimated effects in volcano
+plots. Lipid set enrichment analysis tests classes, chain lengths and
+unsaturation groups. Choose a ranked, competitive or self-contained test
+according to the hypothesis. See the installed vignettes for worked examples.
 }
 \seealso{
 Useful links:
@@ -36,6 +34,6 @@ Useful links:
 
 }
 \author{
-David Guardamino Ojeda (maintainer), Ahmed Mohamed and Jeffrey Molendijk
+David Guardamino Ojeda (maintainer). Original lipidr code by Ahmed Mohamed and Jeffrey Molendijk.
 }
 \keyword{internal}

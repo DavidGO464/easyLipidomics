@@ -140,7 +140,8 @@ mvaresults <- mva(data_normalized, measure = "Area", method = "PCoA")
 # OPLS-DA
 mvaresults <- mva(
   data_normalized,
-  method = "OPLS-DA", group_col = "Diet", groups = c("HighFat", "Normal")
+  method = "OPLS-DA", group_col = "Diet", groups = c("HighFat",
+    "Normal")
 )
 plot_mva(mvaresults, color_by = "group")
 plot_mva_loadings(mvaresults, color_by = "Class", top.n = 10)

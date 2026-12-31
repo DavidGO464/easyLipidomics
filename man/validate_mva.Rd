@@ -77,6 +77,7 @@ x <- matrix(rlnorm(24 * 32, 4), 24, dimnames = list(
 d <- as_lipidomics_experiment(x)
 d$subject <- rep(1:16, each = 2)
 d$arm <- rep(c("A", "B"), each = 16)
-cv <- validate_mva(d, "arm", block = "subject", folds = 4, repeats = 1)
+cv <- validate_mva(d, "arm", block = "subject", folds = 4,
+    repeats = 1)
 cv$metrics
 }

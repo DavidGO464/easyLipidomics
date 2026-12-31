@@ -5,7 +5,8 @@
 \title{Shared figure style for all easyLipidomics plots}
 \usage{
 lipid_style(
-  palette = c("#226696", "#C45A30", "#158273", "#845A99", "#B6821E", "#B44D70",
+  palette = c("#226696", "#C45A30", "#158273", "#845A99",
+    "#B6821E", "#B44D70",
     "#497C50", "#4B537D", "#918776", "#447F96", "#775040", "#68717E"),
   low = "#176AA1",
   high = "#C44A23",

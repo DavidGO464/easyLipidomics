@@ -7,7 +7,8 @@
 impute_na(
   data,
   measure = "Area",
-  method = c("knn", "svd", "mle", "QRILC", "minDet", "minProb", "zero", "missForest"),
+  method = c("knn", "svd", "mle", "QRILC", "minDet", "minProb",
+    "zero", "missForest"),
   ...
 )
 }

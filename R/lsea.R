@@ -54,7 +54,8 @@
 #'   measure = "Area"
 #' )
 #' # Restrict this example to unambiguous, fully parsed rows.
-#' review <- annotate_lipids(de_results$Molecule, no_match="ignore", detailed=TRUE)
+#' review <- annotate_lipids(de_results$Molecule,
+#'     no_match="ignore", detailed=TRUE)
 #' de_results <- de_results[review$status=="parsed" & !review$possible_overlap,]
 #' enrich_results <- lsea(
 #'   de_results,

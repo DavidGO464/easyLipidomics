@@ -77,7 +77,8 @@ theme_lipid <- function(theme=c("publication","default"),...) {
 #' No p values are recomputed and this is not a test of enrichment.
 #' @examples
 #' effects <- data.frame(contrast = "B - A", Class = c("PC", "PC", "PE"),
-#'                       logFC = c(1.2, -0.3, -1.5), adj.P.Val = c(0.01, 0.7, 0.02))
+#'                       logFC = c(1.2, -0.3, -1.5),
+#'                       adj.P.Val = c(0.01, 0.7, 0.02))
 #' volcano_summary(effects)
 #' @export
 volcano_summary <- function(de.results,highlight=NULL,logFC.cutoff=1,p.cutoff=.05) {

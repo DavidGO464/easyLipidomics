@@ -39,7 +39,8 @@ plot_splot(model, positive_class = NULL, top = 3, ...)
 
 permutation_data(model, ...)
 
-plot_permutation(model, type = "distribution", regression = "anchored", ...)
+plot_permutation(model, type = "distribution",
+    regression = "anchored", ...)
 
 simca_data(model, regression = "anchored", ...)
 
@@ -55,7 +56,8 @@ datos_perm(model, ...)
 
 datos_simca(model, regression = "anchored", ...)
 
-plot_permutaciones(model, type = "distribution", regression = "anchored", ...)
+plot_permutaciones(model, type = "distribution",
+    regression = "anchored", ...)
 }
 \arguments{
 \item{model}{Classification result from mva().}

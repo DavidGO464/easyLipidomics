@@ -34,7 +34,8 @@
 #' d <- as_lipidomics_experiment(x)
 #' d$subject <- rep(1:16, each = 2)
 #' d$arm <- rep(c("A", "B"), each = 16)
-#' cv <- validate_mva(d, "arm", block = "subject", folds = 4, repeats = 1)
+#' cv <- validate_mva(d, "arm", block = "subject", folds = 4,
+#'     repeats = 1)
 #' cv$metrics
 #' @export
 validate_mva <- function(data,group_col,method=c("PLS-DA","OPLS-DA","OPLS"),

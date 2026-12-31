@@ -4,7 +4,8 @@
 \alias{plot_lipidclass}
 \title{Informative plots to investigate lipid classes}
 \usage{
-plot_lipidclass(data, type = c("boxplot", "sd"), measure = "Area", log = TRUE)
+plot_lipidclass(data, type = c("boxplot", "sd"),
+    measure = "Area", log = TRUE)
 }
 \arguments{
 \item{data}{LipidomicsExperiment object.}

@@ -133,8 +133,10 @@
 #' names and retained row indices requiring review.
 #' @examples
 #' data(data_normalized)
-#' plot_lipid_composition(data_normalized, duplicates="exclude", backtransform=TRUE)
-#' plot_lipid_bubble(data_normalized, duplicates="exclude", classes=c("PC","PE"), backtransform=TRUE)
+#' plot_lipid_composition(data_normalized, duplicates="exclude",
+#'     backtransform=TRUE)
+#' plot_lipid_bubble(data_normalized, duplicates="exclude",
+#'     classes=c("PC","PE"), backtransform=TRUE)
 #' @export
 plot_lipid_composition <- function(data,metric=c("richness","relative_signal","both"),
   type=c("donut","pie","bar","stacked"),level=c("Class","Category","Main_class","Subclass"),

@@ -8,7 +8,8 @@
 \usage{
 lipid_report(
   data,
-  status = c("all", "standard", "standardized", "review", "unrecognized", "duplicates",
+  status = c("all", "standard", "standardized", "review",
+    "unrecognized", "duplicates",
     "overlap", "pending", "requires_review"),
   engine = c("native", "rgoslin", "consensus")
 )

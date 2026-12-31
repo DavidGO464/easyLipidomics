@@ -3,6 +3,7 @@
 - Reject Workbench downloads when any returned analysis has a different requested study or analysis ID. Both text and JSON are checked before combining measurements.
 - Restore the caller's random number state during supervised validation with withr. Model settings and public function signatures are unchanged.
 - Add offline guides on ether lipids and testing lipid classes, and record the source of the example data.
+- Use the supported label border argument for each ggplot2 version in supervised score plots.
 - Check optional plotting examples conditionally and run enrichment examples on one worker.
 - Add cross-version, scientific regression and easyOmicsCorrect integration checks.
 

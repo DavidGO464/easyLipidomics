@@ -37,9 +37,21 @@ jobs:
         with:
           r-version: ${{ matrix.r }}
           use-public-rspm: true
+      - name: Use the official current Bioconductor release for R 4.6 on Linux
+        if: runner.os == 'Linux' && matrix.r == 'release'
+        shell: Rscript {0}
+        run: |
+          if (getRversion() >= "4.6" && getRversion() < "4.7") {
+            cat("R_BIOC_VERSION=3.24\nR_BIOC_MIRROR=https://bioconductor.org\n",
+                file = Sys.getenv("GITHUB_ENV"), append = TRUE)
+          }
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck
+          # Bioconductor 3.22 on R 4.5 uses a Boost patch incompatible with BH 1.93.
+          # Limit the build-only workaround to that historical environment.
+          extra-packages: |
+            any::rcmdcheck
+            ${{ matrix.r == 'oldrel-1' && 'BH=url::https://cran.r-project.org/src/contrib/Archive/BH/BH_1.90.0-1.tar.gz' || '' }}
           needs: check
       - name: Record resolved dependencies
         shell: Rscript {0}

@@ -133,8 +133,12 @@ volcano_summary <- function(de.results,highlight=NULL,logFC.cutoff=1,p.cutoff=.0
       xanchor="right",yanchor="top",align="left",showarrow=FALSE,
       text=paste(lab,collapse="<br>"),bgcolor="white",borderpad=4))))
   }
-  p + annotate("label",x=Inf,y=Inf,label=paste(lab,collapse="\n"),
+  label_args <- list(geom="label",x=Inf,y=Inf,label=paste(lab,collapse="\n"),
     hjust=1.04,vjust=1.06,fill="white",colour="#16181A",
-    family=.style()$font,size=.style()$size*.32,linewidth=0,lineheight=1.08)
+    family=.style()$font,size=.style()$size*.32,lineheight=1.08)
+  # ggplot2 3.5 uses label.size, while newer releases support linewidth.
+  border <- if ("linewidth" %in% ggplot2::GeomLabel$aesthetics()) "linewidth" else "label.size"
+  label_args[[border]] <- 0
+  p + do.call(ggplot2::annotate, label_args)
 }
 utils::globalVariables(c(".focus",".pass"))

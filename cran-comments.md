@@ -46,7 +46,14 @@ checks are not needed to build or use the package.
   predictions. Workbench checks include synthetic text and JSON responses
   with deliberately mismatched identifiers.
 
-GitHub Actions checked commit a7c1f37. The final documentation revision
-wraps long usage lines and shortens a QC plotting example. The Debian
-check above covers the resulting source archive. The R implementations
-are identical across these two revisions.
+## Windows incoming check
+
+Win-builder on R-devel r91164 initially reported 0 errors, 0 warnings
+and 1 incoming NOTE. We fixed the invalid file URI in plot_trend.Rd by
+linking directly to the de_analysis() help topic. Only the documentation
+changed. The examples, tests, vignettes and both manuals passed.
+
+The spelling flags are intentional. Lipidomics, lipidomics, unsaturation
+and untargeted are technical terms. Ritchie is an author's surname and
+"et al." occurs in the two references. The new submission status and
+the indirect MultiDataSet dependency are explained above.

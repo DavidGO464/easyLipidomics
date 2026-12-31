@@ -12,7 +12,7 @@ plot_trend(
 )
 }
 \arguments{
-\item{de_results}{Output of \url{de_analysis}.}
+\item{de_results}{Output of \code{\link[=de_analysis]{de_analysis()}}.}
 
 \item{annotation}{Whether to fit trend line against chain \code{length} or \code{unsat}.}
 

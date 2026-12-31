@@ -211,7 +211,7 @@ plot_chain_distribution <- function(de_results, contrast = NULL,
 #' lengths or unsaturations. If multiple comparisons are included, one
 #' regression is plotted for each.
 #'
-#' @param de_results Output of [de_analysis]().
+#' @param de_results Output of [de_analysis()].
 #' @param annotation Whether to fit trend line against chain `length` or `unsat`.
 #'
 #' @return A ggplot object.

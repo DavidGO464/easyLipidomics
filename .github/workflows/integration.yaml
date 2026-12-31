@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -26,6 +29,6 @@ jobs:
           dependencies: '"hard"'
           extra-packages: github::DavidGO464/easyOmicsCorrect@89992a256141b32e79bf9eabe3318f328c7d7764
       - name: Install the candidate
-        run: R CMD INSTALL .
+        run: R.exe CMD INSTALL .
       - name: Run installed package checks
         run: Rscript .github/scripts/integration.R

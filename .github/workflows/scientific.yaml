@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -25,6 +28,6 @@ jobs:
         with:
           dependencies: '"hard"'
       - name: Install the candidate
-        run: R CMD INSTALL .
+        run: R.exe CMD INSTALL .
       - name: Run installed package checks
         run: Rscript .github/scripts/scientific.R

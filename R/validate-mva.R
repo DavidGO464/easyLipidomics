@@ -105,53 +105,54 @@ validate_mva <- function(data,group_col,method=c("PLS-DA","OPLS-DA","OPLS"),
     block=block,excluded_samples=setdiff(original_ids,colnames(data)),
     excluded_standards=rownames(data)[standards],
     predI=predI,orthoI=orthoI,scaleC=scaleC,imputation="training mean")
-  withr::local_seed(seed)
-  strata <- if(da) split(seq_along(y),y) else list(seq_along(y))
-  partitions <- lapply(seq_len(repeats),function(r) {
-    if (!is.null(subjects)) return(.subject_partition(subjects,if(da) y else rep(1,length(y)),folds))
-    f <- integer(length(y))
-    for(i in strata) f[i] <- sample(rep(sample.int(folds),length.out=length(i)))
-    f
-  })
-  audit <- predictions <- metrics <- list()
-  for(r in seq_len(repeats)) {
-    f <- partitions[[r]]
-    pred <- if(da) rep(NA_character_,length(y)) else rep(NA_real_,length(y))
-    baseline <- numeric(length(y))
-    for(j in seq_len(folds)) {
-      test <- f==j
-      train <- !test
-      if(sum(train)<4 || (!da && stats::sd(y[train])==0)) stop("Insufficient training variation")
-      split_data <- .cv_prepare(x,train,pqn,log2_transform)
-      a <- split_data$x[train,,drop=FALSE]
-      b <- split_data$x[test,,drop=FALSE]
-      if(predI+orthoI>min(nrow(a)-1,ncol(a))) stop("Too many components for fold")
-      fit <- ropls::opls(a,y[train],predI=predI,orthoI=orthoI,scaleC=scaleC,
-        crossvalI=min(7L,nrow(a)),permI=0,fig.pdfC="none",info.txtC="none")
-      if(fit@typeC!=method || ncol(fit@scoreMN)!=predI || (orthoI>0 && ncol(fit@orthoScoreMN)!=orthoI))
-        stop("Component count changed during fitting")
-      out <- ropls::predict(fit,b)
-      if(length(out)!=sum(test) || anyNA(out) ||
-         (!is.null(names(out)) && !identical(names(out),rownames(b))) ||
-         (da && any(!as.character(out) %in% levels(y))) || (!da && any(!is.finite(out))))
-        stop("Invalid held-out predictions")
-      pred[test] <- if(da) as.character(out) else as.numeric(out)
-      if(!da) baseline[test] <- mean(y[train])
-      audit[[length(audit)+1L]] <- list(iteration=r,fold=j,
-        train_subjects=unique(subjects[train]),test_subjects=unique(subjects[test]),
-        imputed=split_data$imputed,
-        train=rownames(a),test=rownames(b),reference=split_data$reference,
-        means=split_data$means,features=colnames(a),center=fit@xMeanVn,scale=fit@xSdVn)
+  withr::with_seed(seed, {
+    strata <- if(da) split(seq_along(y),y) else list(seq_along(y))
+    partitions <- lapply(seq_len(repeats),function(r) {
+      if (!is.null(subjects)) return(.subject_partition(subjects,if(da) y else rep(1,length(y)),folds))
+      f <- integer(length(y))
+      for(i in strata) f[i] <- sample(rep(sample.int(folds),length.out=length(i)))
+      f
+    })
+    audit <- predictions <- metrics <- list()
+    for(r in seq_len(repeats)) {
+      f <- partitions[[r]]
+      pred <- if(da) rep(NA_character_,length(y)) else rep(NA_real_,length(y))
+      baseline <- numeric(length(y))
+      for(j in seq_len(folds)) {
+        test <- f==j
+        train <- !test
+        if(sum(train)<4 || (!da && stats::sd(y[train])==0)) stop("Insufficient training variation")
+        split_data <- .cv_prepare(x,train,pqn,log2_transform)
+        a <- split_data$x[train,,drop=FALSE]
+        b <- split_data$x[test,,drop=FALSE]
+        if(predI+orthoI>min(nrow(a)-1,ncol(a))) stop("Too many components for fold")
+        fit <- ropls::opls(a,y[train],predI=predI,orthoI=orthoI,scaleC=scaleC,
+          crossvalI=min(7L,nrow(a)),permI=0,fig.pdfC="none",info.txtC="none")
+        if(fit@typeC!=method || ncol(fit@scoreMN)!=predI || (orthoI>0 && ncol(fit@orthoScoreMN)!=orthoI))
+          stop("Component count changed during fitting")
+        out <- ropls::predict(fit,b)
+        if(length(out)!=sum(test) || anyNA(out) ||
+           (!is.null(names(out)) && !identical(names(out),rownames(b))) ||
+           (da && any(!as.character(out) %in% levels(y))) || (!da && any(!is.finite(out))))
+          stop("Invalid held-out predictions")
+        pred[test] <- if(da) as.character(out) else as.numeric(out)
+        if(!da) baseline[test] <- mean(y[train])
+        audit[[length(audit)+1L]] <- list(iteration=r,fold=j,
+          train_subjects=unique(subjects[train]),test_subjects=unique(subjects[test]),
+          imputed=split_data$imputed,
+          train=rownames(a),test=rownames(b),reference=split_data$reference,
+          means=split_data$means,features=colnames(a),center=fit@xMeanVn,scale=fit@xSdVn)
+      }
+      predictions[[r]] <- data.frame(iteration=r,fold=f,sample=rownames(x),observed=y,
+                                     predicted=pred,stringsAsFactors=FALSE)
+      if (!is.null(subjects)) predictions[[r]]$subject <- subjects
+      metrics[[r]] <- if(da) data.frame(iteration=r,accuracy=mean(pred==y),
+        balanced_accuracy=mean(tapply(pred==y,y,mean))) else
+        data.frame(iteration=r,RMSE=sqrt(mean((pred-y)^2)),Q2=1-sum((pred-y)^2)/sum((baseline-y)^2))
     }
-    predictions[[r]] <- data.frame(iteration=r,fold=f,sample=rownames(x),observed=y,
-                                   predicted=pred,stringsAsFactors=FALSE)
-    if (!is.null(subjects)) predictions[[r]]$subject <- subjects
-    metrics[[r]] <- if(da) data.frame(iteration=r,accuracy=mean(pred==y),
-      balanced_accuracy=mean(tapply(pred==y,y,mean))) else
-      data.frame(iteration=r,RMSE=sqrt(mean((pred-y)^2)),Q2=1-sum((pred-y)^2)/sum((baseline-y)^2))
-  }
-  list(predictions=do.call(rbind,predictions),metrics=do.call(rbind,metrics),
-       splits=audit,settings=settings)
+    list(predictions=do.call(rbind,predictions),metrics=do.call(rbind,metrics),
+         splits=audit,settings=settings)
+  })
 }
 
 .cv_prepare <- function(x,train,pqn,log2_transform) {

@@ -5,6 +5,9 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -41,7 +44,10 @@ jobs:
       - name: Record resolved dependencies
         shell: Rscript {0}
         run: |
-          for (p in c("BH", "BiocParallel", "fgsea", "ropls", "rgoslin"))
+          # Binary installations may not need the Boost headers at runtime.
+          if (length(find.package("BH", quiet = TRUE)))
+            cat("BH", as.character(packageVersion("BH")), "\n")
+          for (p in c("BiocParallel", "fgsea", "ropls", "rgoslin"))
             cat(p, as.character(packageVersion(p)), "\n")
       - uses: r-lib/actions/check-r-package@v2
         with:

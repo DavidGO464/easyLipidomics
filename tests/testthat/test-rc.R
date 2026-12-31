@@ -28,7 +28,7 @@ test_that("measured features stay separate through differential modeling",{
   expect_equal(r$logFC,unname(rowMeans(x[,d$g=="B"])-rowMeans(x[,d$g=="A"])))
   expect_error(lsea(r),"overlap")
   set.seed(11)
-  ans <- suppressWarnings(lsea(r,allow_overlap=TRUE,nperm=99,BPPARAM=BiocParallel::SerialParam()))
+  ans <- suppressWarnings(lsea(r,allow_overlap=TRUE,nperm=99,nproc=1))
   expect_setequal(attr(ans,"overlap_review")[[1]],v[1:4])
   expect_setequal(attr(ans,"sets")$Class_PC,v[1:4])
   r$status[1] <- "partial"
@@ -84,7 +84,7 @@ test_that("different contrast universes have separate eligible sets",{
   e <- d[1:10,]
   e$contrast <- "B"
   set.seed(803)
-  z <- suppressWarnings(lsea(rbind(d,e),nperm=99,BPPARAM=BiocParallel::SerialParam()))
+  z <- suppressWarnings(lsea(rbind(d,e),nperm=99,nproc=1))
   sets <- attr(z,"sets_by_contrast")
   expect_true("Class_TG" %in% names(sets$A))
   expect_false("Class_TG" %in% names(sets$B))

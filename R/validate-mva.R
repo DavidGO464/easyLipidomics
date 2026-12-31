@@ -95,10 +95,7 @@ validate_mva <- function(data,group_col,method=c("PLS-DA","OPLS-DA","OPLS"),
     block=block,excluded_samples=setdiff(original_ids,colnames(data)),
     excluded_standards=rownames(data)[standards],
     predI=predI,orthoI=orthoI,scaleC=scaleC,imputation="training mean")
-  old <- if(exists(".Random.seed",.GlobalEnv,inherits=FALSE)) get(".Random.seed",.GlobalEnv)
-  on.exit(if(is.null(old)) rm(".Random.seed",envir=.GlobalEnv) else
-            assign(".Random.seed",old,.GlobalEnv),add=TRUE)
-  set.seed(seed)
+  withr::local_seed(seed)
   strata <- if(da) split(seq_along(y),y) else list(seq_along(y))
   partitions <- lapply(seq_len(repeats),function(r) {
     if (!is.null(subjects)) return(.subject_partition(subjects,if(da) y else rep(1,length(y)),folds))

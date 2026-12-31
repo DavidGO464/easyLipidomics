@@ -18,14 +18,8 @@ plotting. Interactive plots require \code{plotly}
 to be installed. Interactive graphics are disabled by default.
 }
 \examples{
-data(data_normalized)
-use_interactive_graphics()
-
-# plot the variation in intensity and retention time of all measured
-#  lipids in QC samples
-d_qc <- data_normalized[, data_normalized$group == "QC"]
-# plot_molecules(d_qc, "cv", "Area")
-
-# turn off interactivity
-use_interactive_graphics(interactive = FALSE)
+if (requireNamespace("plotly", quietly = TRUE)) {
+  use_interactive_graphics(TRUE)
+  use_interactive_graphics(FALSE)
+}
 }

@@ -49,28 +49,26 @@ fetch_mw_study <- function(study_id, combine=TRUE, format=c("txt","json")) {
   if (length(id)!=1 || !grepl("^(ST|AN)[0-9]{6,}$",id)) stop("Expected ST or AN followed by digits")
   field <- if (startsWith(id,"ST")) "study_id/" else "analysis_id/"
   txt <- .mw_lines(paste0(.mw_url,field,id,"/mwtab/",format))
-  if (format=="json") {
-    result <- .mw_json(txt,combine)
-    for (part in if (combine) list(result) else result)
-      if (!grepl(paste0(toupper(sub("/","",field)),":",id,"\\b"),metadata(part)$header))
-        stop("JSON identifier mismatch")
-    return(result)
-  }
-  if (!any(grepl(paste0(toupper(sub("/","",field)),":",id,"\\b"),txt)))
-    stop("Empty response or identifier mismatch for ",id)
-  .mw_import(txt,combine)
+  if (format=="json") return(.mw_json(txt, combine, expected = id))
+  .mw_import(txt, combine, expected = id)
 }
 
 #' @rdname list_mw_studies
 #' @export
 read_mwTab <- function(mwTab,combine=TRUE) .mw_import(.mw_lines(mwTab),combine)
 
-.mw_import <- function(txt,combine) {
+.mw_import <- function(txt,combine,expected=NULL) {
   .flag(combine)
   first <- trimws(txt[nzchar(trimws(txt))])[1]
-  if (!is.na(first) && substr(first,1,1) %in% c("{","[")) return(.mw_json(txt,combine))
+  if (!is.na(first) && substr(first,1,1) %in% c("{","[")) return(.mw_json(txt,combine,expected))
   start <- startsWith(txt,"#METABOLOMICS WORKBENCH")
   if (!any(start)) stop("No mwTab header. Check ID, empty response, HTML or JSON.")
+  if (!is.null(expected)) {
+    field <- if (startsWith(expected, "ST")) "STUDY_ID:" else "ANALYSIS_ID:"
+    pattern <- paste0("(^|[[:space:]])", field, expected, "([[:space:]]|$)")
+    if (!all(grepl(pattern, txt[start])))
+      stop("Workbench identifier mismatch for ", expected)
+  }
   blocks <- split(txt,cumsum(start))
   blocks[["0"]] <- NULL
   ids <- vapply(blocks,function(b) sub(".*ANALYSIS_ID:(AN[0-9]+).*","\\1",b[1]),"")

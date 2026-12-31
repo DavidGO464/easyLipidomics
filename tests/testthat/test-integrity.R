@@ -45,7 +45,7 @@ test_that("design and differential statistics agree with independent fit",{
 test_that("LSEA passes nperm to fgsea and retains original results",{
   de <- de_analysis(x,B-A)
   set.seed(11)
-  z <- suppressWarnings(lsea(de,nperm=99,BPPARAM=BiocParallel::SerialParam()))
+  z <- suppressWarnings(lsea(de,nperm=99,nproc=1))
   expect_true("nMoreExtreme" %in% names(z))
   expect_identical(attr(z,"de.results"),de)
   expect_error(lsea(rbind(de,de[1,])),"duplicate")

@@ -58,7 +58,7 @@
 #' de_results <- de_results[review$status=="parsed" & !review$possible_overlap,]
 #' enrich_results <- lsea(
 #'   de_results,
-#'   rank.by = "logFC", min_size = 4, BPPARAM = BiocParallel::SerialParam()
+#'   rank.by = "logFC", min_size = 4, nproc = 1
 #' )
 #' @param db_convention Use shorthand counts (default) or chain C=C including
 #' vinyl bonds. Unknown counts are omitted from unsaturation groups.

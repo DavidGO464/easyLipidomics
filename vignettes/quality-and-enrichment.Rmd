@@ -1,0 +1,78 @@
+---
+title: "From sample quality to lipid set enrichment"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{From sample quality to lipid set enrichment}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+The example uses the murine serum data from the original *lipidr* workflow
+(Mohamed et al., 2020, doi:10.1021/acs.jproteome.0c00082). Start a fresh
+R session so that only one package defines the LipidomicsExperiment class.
+All inputs are installed with the package.
+
+## Check the design and scale
+
+```{r setup, message=FALSE}
+library(easyLipidomics)
+data(data_normalized)
+d <- data_normalized
+table(d$group)
+stopifnot(is_logged(d, "Area"), is_normalized(d, "Area"))
+```
+
+The example already contains normalized log2 intensities. Do not normalize
+them again. For raw measurements, examine plots of pooled quality controls
+before choosing the filtering threshold and the normalization reference.
+The installed script below illustrates these steps on the Skyline files.
+
+```{r script}
+system.file("robustness-demo.R", package = "easyLipidomics", mustWork = TRUE)
+```
+
+## Define the comparison
+
+Compare high-fat and normal diets among animals receiving water. Subsetting
+first limits the variance estimates to these groups. Review the group sizes
+and the number of internal standards before interpreting the contrast.
+
+```{r comparison}
+x <- d[, d$group %in% c("HighFat_water", "NormalDiet_water")]
+table(droplevels(factor(x$group)))
+table(rowData(x)$istd)
+fit <- de_analysis(x, HighFat_water - NormalDiet_water,
+                   group_col = "group", keep_model = TRUE)
+stopifnot(!any(fit$istd))
+head(fit[order(fit$adj.P.Val), c("Molecule", "logFC", "adj.P.Val")])
+```
+
+A positive log fold change indicates higher signal in the high-fat group.
+The model retained for set testing contains sample-level data. Remove it
+before sharing a table publicly if individual measurements are restricted.
+
+## Review the testing population
+
+```{r review}
+a <- annotate_lipids(fit$Molecule, no_match = "ignore", detailed = TRUE)
+table(a$status, a$possible_overlap, useNA = "ifany")
+keep <- a$status == "parsed" & !a$possible_overlap
+eligible <- fit[which(keep), ]
+c(tested = nrow(fit), eligible = nrow(eligible))
+```
+
+This rule excludes potential double counting for the example. Review the
+underlying peaks before applying it to a new study. The molecule-level
+adjusted p-values still refer to the original fitted population.
+
+## Test classes against their background
+
+```{r classes}
+sets <- lsea(eligible, method = "camera", collections = "Class", min_size = 5)
+head(sets[order(sets$padj), c("set", "size", "direction", "pval", "padj")])
+```
+
+CAMERA asks whether a class changes more than its background, accounting
+for correlation within the set. The adjusted p-values refer to the classes
+tested in this contrast. FRY instead tests for change within a set.
+Choose the hypothesis before looking at the results.

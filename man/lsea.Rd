@@ -138,7 +138,7 @@ review <- annotate_lipids(de_results$Molecule, no_match="ignore", detailed=TRUE)
 de_results <- de_results[review$status=="parsed" & !review$possible_overlap,]
 enrich_results <- lsea(
   de_results,
-  rank.by = "logFC", min_size = 4, BPPARAM = BiocParallel::SerialParam()
+  rank.by = "logFC", min_size = 4, nproc = 1
 )
 sig_lipidsets <- significant_lipidsets(enrich_results)
 plot_enrichment(de_results, sig_lipidsets, annotation="class")

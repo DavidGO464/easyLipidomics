@@ -355,7 +355,8 @@ plot_ropls_results <- function(mvaresults, components,
 #' # OPLS-DA
 #' mvaresults <- mva(
 #'   data_normalized,
-#'   method = "OPLS-DA", group_col = "Diet", groups = c("HighFat", "Normal")
+#'   method = "OPLS-DA", group_col = "Diet", groups = c("HighFat",
+#'     "Normal")
 #' )
 #' plot_mva(mvaresults, color_by = "group")
 plot_mva <- function(mvaresults, components = c(1, 2), color_by = NULL,

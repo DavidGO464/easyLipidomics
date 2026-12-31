@@ -1,0 +1,43 @@
+---
+title: "Reviewing ether lipids and overlapping annotations"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Reviewing ether lipids and overlapping annotations}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+A reported double-bond count and the number of carbon-carbon double bonds
+in the chains can differ. Retain the submitted names so that each derived
+value can be traced to its input.
+
+```{r annotate, message=FALSE}
+library(easyLipidomics)
+ids <- c("PC P-16:0/14:0", "PE O-36:5", "PC 34:1", "PC 16:0/18:1")
+a <- annotate_lipids(ids, detailed = TRUE)
+a[, c("Molecule", "db_shorthand", "db_vinyl", "db_chain_cc",
+      "possible_overlap", "requires_review")]
+stopifnot(a$db_shorthand[1] == 0, a$db_chain_cc[1] == 1,
+          a$db_chain_cc[2] == 5, is.na(a$db_vinyl[2]), a$requires_review[2])
+```
+
+The first name specifies a vinyl ether. Its two reported chains have zero
+shorthand double bonds, while the vinyl linkage contributes one. The
+second name leaves the linkage unresolved. Its vinyl contribution remains
+missing, so the parser retains five bonds and flags the name for review. Use the same convention for set definitions and plots.
+
+## Investigate potential overlap
+
+```{r flags}
+a[a$possible_overlap, c("Molecule", "Class", "total_cl", "total_cs")]
+```
+
+The last two names have the same summed composition. They may describe
+the same signal at different levels of detail. Check peak identifiers,
+retention times and adducts before deciding whether to keep both.
+Agreement between parsers cannot establish molecular identity from spectra.
+
+```{r optional-parser, eval=FALSE}
+# Optional second reading when rgoslin is installed
+lipid_report(ids, engine = "consensus")
+```

@@ -20,3 +20,9 @@ graphics are preserved in the RDS. Review identifiers before sharing.
 \description{
 Save a reproducible local analysis bundle
 }
+\examples{
+path <- tempfile("lipid-results-")
+export_results(list(features = data.frame(Molecule = "PC 34:1")), path)
+list.files(path)
+unlink(path, recursive = TRUE)
+}

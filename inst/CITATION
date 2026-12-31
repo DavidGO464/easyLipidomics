@@ -1,4 +1,4 @@
-bibentry("Manual", title = "easyLipidomics: Lipidomics Data Analysis in R",
+bibentry("Manual", title = "easyLipidomics: Integrated Analysis and Visualization of Lipidomics Data",
   author = c(person("David", "Guardamino Ojeda"),
              person("Ahmed", "Mohamed"), person("Jeffrey", "Molendijk")),
   note = paste("R package version", meta$Version),

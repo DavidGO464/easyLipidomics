@@ -1,0 +1,15 @@
+easyLipidomics is maintained by David Guardamino Ojeda. It derives from
+lipidr 2.28.0 by Ahmed Mohamed and Jeffrey Molendijk, Bioconductor RELEASE_3_24,
+commit 5be389e, https://git.bioconductor.org/packages/lipidr.
+The upstream copyright is held by Ahmed Mohamed (2019). The original MIT
+terms and the notice for new contributions are in MIT-LICENSE.txt.
+
+The six CSV files in extdata were retained unchanged from that release.
+A1_data.csv, F1_data.csv, F2_data.csv and clin.csv contain the murine serum
+Skyline example and annotations. brca_matrix.csv and brca_clin.csv form the
+separate numerical matrix example. The lookup objects lipidDefaults and
+lipidnames_pattern are unchanged. data_normalized is the processed murine
+example represented as an easyLipidomics LipidomicsExperiment.
+
+For the original workflow see Mohamed, Molendijk and Hill (2020),
+Journal of Proteome Research 19, 2890-2897. DOI 10.1021/acs.jproteome.0c00082.

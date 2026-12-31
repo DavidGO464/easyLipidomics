@@ -37,7 +37,8 @@ plot_results_volcano(
   show.labels = TRUE,
   logFC.cutoff = 1,
   p.cutoff = 0.05,
-  color_by = c("direction", "Class", "Category", "Main_class", "Subclass"),
+  color_by = c("direction", "Class", "Category", "Main_class",
+    "Subclass"),
   top.labels = 3,
   highlight = NULL
 )
@@ -140,5 +141,6 @@ de_results_design <- de_design(
   measure = "Area"
 )
 significant_molecules(de_results)
-plot_results_volcano(de_results, show.labels = FALSE, logFC.cutoff = 0.5)
+plot_results_volcano(de_results, show.labels = FALSE,
+    logFC.cutoff = 0.5)
 }

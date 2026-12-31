@@ -67,7 +67,8 @@
 #'   The original_name field preserves the source, including Workbench metadata.
 #'   Approved ceramide names retain any explicit positions and adducts.
 #' @examples
-#' x <- c("plasmenylPC (16:0/14:0)", "SB N-(hexadecanoyl)-sphing-4-enine (d18:1/16:0)")
+#' x <- c("plasmenylPC (16:0/14:0)",
+#'     "SB N-(hexadecanoyl)-sphing-4-enine (d18:1/16:0)")
 #' standardize_lipids(x)
 #' standardize_lipids(x, approve=x[2])
 #' @export

@@ -42,7 +42,7 @@ test_that("enrichment uses one resolved ranking per name with named collections"
   expect_error(lsea(d),"duplicate")
   set.seed(13)
   fit <- suppressWarnings(lsea(d,duplicates="median",collections="Main_class",
-      nperm=100,BPPARAM=BiocParallel::SerialParam()))
+      nperm=100,nproc=1))
   expect_identical(attr(fit,"de.results"),d)
   expect_equal(attr(fit,"duplicate_report")$resolved,-3)
   expect_equal(nrow(attr(fit,"ranked_data")),6)

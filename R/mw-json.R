@@ -1,5 +1,5 @@
 # Preserve JSON keys until uniqueness is verified. Never choose one duplicate.
-.mw_json <- function(txt, combine) {
+.mw_json <- function(txt, combine, expected = NULL) {
   root <- jsonlite::parse_json(paste(txt, collapse="\n"), simplifyVector=FALSE)
   if ("METABOLOMICS WORKBENCH" %in% names(root)) root <- list(root)
   if (!length(root)) stop("Empty Workbench JSON")
@@ -50,5 +50,5 @@
       "MS_METABOLITE_DATA_START",paste(c("Samples",ids),collapse="\t"),
       paste(c("Factors",fac[match(ids,keys)]),collapse="\t"),rows,"MS_METABOLITE_DATA_END")
   })
-  .mw_import(unlist(lines,use.names=FALSE),combine)
+  .mw_import(unlist(lines,use.names=FALSE),combine,expected)
 }

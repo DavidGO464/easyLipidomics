@@ -21,14 +21,16 @@ lsea(
   within_class = FALSE
 )
 
-significant_lipidsets(enrich.results, p.cutoff = 0.05, size.cutoff = 2)
+significant_lipidsets(enrich.results, p.cutoff = 0.05,
+    size.cutoff = 2)
 
 plot_class_enrichment(de.results, significant.sets, measure = "logFC")
 
 plot_enrichment(
   de.results,
   significant.sets,
-  annotation = c("class", "length", "unsat", "Category", "Main_class", "Subclass"),
+  annotation = c("class", "length", "unsat", "Category",
+    "Main_class", "Subclass"),
   measure = "logFC",
   db_convention = c("shorthand", "chain_cc"),
   stratify_linkage = FALSE
@@ -134,11 +136,12 @@ de_results <- de_analysis(
   measure = "Area"
 )
 # Restrict this example to unambiguous, fully parsed rows.
-review <- annotate_lipids(de_results$Molecule, no_match="ignore", detailed=TRUE)
+review <- annotate_lipids(de_results$Molecule,
+    no_match="ignore", detailed=TRUE)
 de_results <- de_results[review$status=="parsed" & !review$possible_overlap,]
 enrich_results <- lsea(
   de_results,
-  rank.by = "logFC", min_size = 4, BPPARAM = BiocParallel::SerialParam()
+  rank.by = "logFC", min_size = 4, nproc = 1
 )
 sig_lipidsets <- significant_lipidsets(enrich_results)
 plot_enrichment(de_results, sig_lipidsets, annotation="class")

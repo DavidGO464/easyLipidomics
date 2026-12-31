@@ -35,12 +35,12 @@ test_that("optional moderation and signed t ranking match limma and fgsea",{
   fit <- limma::eBayes(limma::lmFit(assay(d)[-36,],design),robust=TRUE,trend=TRUE)
   expect_equal(z$t,unname(fit$t[,2]))
   set.seed(4)
-  a <- suppressWarnings(lsea(z,rank.by="t",nperm=199,BPPARAM=BiocParallel::SerialParam()))
+  a <- suppressWarnings(lsea(z,rank.by="t",nperm=199,nproc=1))
   ranked <- attr(a,"ranked_data")
   expect_equal(ranked$t,z$t[match(ranked$Molecule,z$Molecule)])
   set.seed(4)
   ref <- suppressWarnings(fgsea::fgsea(attr(a,"sets"),setNames(ranked$t,ranked$Molecule),
-          minSize=2,nperm=199,BPPARAM=BiocParallel::SerialParam()))
+          minSize=2,nperm=199,nproc=1))
   expect_equal(a$NES,ref$NES[match(a$set,ref$pathway)])
 })
 
@@ -107,7 +107,9 @@ test_that("QC masks determine CV and reference without dropping study samples",{
 test_that("subject-blocked outer validation keeps repeated visits together",{
   d <- .robust_input(TRUE)
   assay(d)[2,1] <- NA_real_
+  caller_seed <- .Random.seed
   v <- validate_mva(d,"arm",block="subject",repeats=2,folds=3)
+  expect_identical(.Random.seed, caller_seed)
   expect_equal(nrow(v$predictions),48)
   for(a in v$splits) {
     expect_length(intersect(a$train_subjects,a$test_subjects),0)

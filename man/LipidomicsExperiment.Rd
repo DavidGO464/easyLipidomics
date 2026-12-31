@@ -4,7 +4,8 @@
 \alias{LipidomicsExperiment}
 \title{Constructor for Lipidomics experiment from list of assays}
 \usage{
-LipidomicsExperiment(assay_list, metadata, colData = NULL, rowData = NULL)
+LipidomicsExperiment(assay_list, metadata, colData = NULL,
+    rowData = NULL)
 }
 \arguments{
 \item{assay_list}{A list or SimpleList of matrix-like elements,
@@ -30,4 +31,11 @@ LipidomicsExperiment object
 }
 \description{
 Constructor for Lipidomics experiment from list of assays
+}
+\examples{
+data(data_normalized)
+small <- data_normalized[1:4, 1:3]
+copy <- LipidomicsExperiment(assays(small), metadata(small),
+                             colData(small), rowData(small))
+dim(copy)
 }

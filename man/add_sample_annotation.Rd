@@ -26,7 +26,8 @@ filelist <- list.files(datadir, "data.csv", full.names = TRUE)
 d <- read_skyline(filelist)
 
 # Add clinical info to existing LipidomicsExperiment object
-clinical_file <- system.file("extdata", "clin.csv", package = "easyLipidomics")
+clinical_file <- system.file("extdata", "clin.csv",
+    package = "easyLipidomics")
 d <- add_sample_annotation(d, clinical_file)
 colData(d)
 d$group

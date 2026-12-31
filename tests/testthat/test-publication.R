@@ -51,7 +51,7 @@ test_that("cumulative internal metrics are placed inside the panel on request",{
   for(method in c("OPLS-DA","PLS-DA")){
     m <- mva(data_normalized,method=method,group_col="group",
              groups=c("HighFat_water","NormalDiet_water"),permI=0)
-    p <- plot_mva(m)
+    expect_warning(p <- plot_mva(m), NA)
     label <- tail(ggplot2::ggplot_build(p)$data,1)[[1]]$label
     expect_length(label,1)
     for(k in c("R2X(cum)","R2Y(cum)","Q2(cum)"))

@@ -26,3 +26,9 @@ No p values are recomputed and this is not a test of enrichment.
 \description{
 Describe volcano effects by class and contrast
 }
+\examples{
+effects <- data.frame(contrast = "B - A", Class = c("PC", "PC", "PE"),
+                      logFC = c(1.2, -0.3, -1.5),
+                      adj.P.Val = c(0.01, 0.7, 0.02))
+volcano_summary(effects)
+}

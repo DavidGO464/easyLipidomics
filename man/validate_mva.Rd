@@ -69,3 +69,15 @@ Training means impute both partitions on the analysis scale. Training-only
 variance filters and scaling are learned separately in each split.
 The internal ropls Q2 is not used. Do not tune on these predictions.
 }
+\examples{
+# Simulated data illustrate the split, not predictive performance.
+set.seed(2601)
+x <- matrix(rlnorm(24 * 32, 4), 24, dimnames = list(
+  paste("PC", paste0(30:53, ":", 0:3)), paste0("sample", 1:32)))
+d <- as_lipidomics_experiment(x)
+d$subject <- rep(1:16, each = 2)
+d$arm <- rep(c("A", "B"), each = 16)
+cv <- validate_mva(d, "arm", block = "subject", folds = 4,
+    repeats = 1)
+cv$metrics
+}

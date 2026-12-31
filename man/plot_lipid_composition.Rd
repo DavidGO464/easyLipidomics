@@ -89,6 +89,8 @@ Unknown chain counts are excluded before computing bubble denominators.
 }
 \examples{
 data(data_normalized)
-plot_lipid_composition(data_normalized, duplicates="exclude", backtransform=TRUE)
-plot_lipid_bubble(data_normalized, duplicates="exclude", classes=c("PC","PE"), backtransform=TRUE)
+plot_lipid_composition(data_normalized, duplicates="exclude",
+    backtransform=TRUE)
+plot_lipid_bubble(data_normalized, duplicates="exclude",
+    classes=c("PC","PE"), backtransform=TRUE)
 }

@@ -14,7 +14,8 @@
 #' datadir <- system.file("extdata", package = "easyLipidomics")
 #' filelist <- list.files(datadir, "data.csv", full.names = TRUE)
 #' d <- read_skyline(filelist)
-#' clinical_file <- system.file("extdata", "clin.csv", package = "easyLipidomics")
+#' clinical_file <- system.file("extdata", "clin.csv",
+#'     package = "easyLipidomics")
 #' d <- add_sample_annotation(d, clinical_file)
 #' d_summarized <- summarize_transitions(d, method = "average")
 summarize_transitions <- function(data, method = c("max", "average")) {

@@ -1,4 +1,4 @@
-# easyLipidomics 1.9.0 | Run offline with the bundled Skyline example.
+# easyLipidomics 1.9.1 | Run offline with the bundled Skyline example.
 library(easyLipidomics)
 library(SummarizedExperiment)
 stopifnot(packageVersion("easyLipidomics") >= "1.9.0")

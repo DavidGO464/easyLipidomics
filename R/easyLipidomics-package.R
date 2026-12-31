@@ -3,7 +3,7 @@
 #' @import SummarizedExperiment
 NULL
 
-#' Analysis workflow for targeted lipidomics
+#' Analysis of targeted and untargeted lipidomics data
 #'
 #' `easyLipidomics` implements a series of functions to facilitate inspection,
 #' analysis and visualization of targeted lipidomics datasets. `easyLipidomics`
@@ -18,14 +18,12 @@ NULL
 #' control of samples and measured lipids. Normalization methods with and
 #' without internal standards are also supported.
 #'
-#' Differential analysis can be performed using any of the loaded clinical
-#' variables, which can be readily visualized as volcano plots. A novel lipid
-#' set enrichment analysis (LSEA) is implemented to detect preferential
-#' enrichment of certain lipid classes, total chain lengths or unsaturation
-#' patterns. Plots for the visualization of enrichment results are also
-#' implemented.
+#' Compare groups with linear models and inspect estimated effects in volcano
+#' plots. Lipid set enrichment analysis tests classes, chain lengths and
+#' unsaturation groups. Choose a ranked, competitive or self-contained test
+#' according to the hypothesis. See the installed vignettes for worked examples.
 #'
-#' @author David Guardamino Ojeda (maintainer), Ahmed Mohamed and Jeffrey Molendijk
+#' @author David Guardamino Ojeda (maintainer). Original lipidr code by Ahmed Mohamed and Jeffrey Molendijk.
 #' @name easyLipidomics-package
 #' @docType package
 #' @aliases easyLipidomics easyLipidomics-package
@@ -116,16 +114,10 @@ NULL
 #' @export
 #'
 #' @examples
-#' data(data_normalized)
-#' use_interactive_graphics()
-#'
-#' # plot the variation in intensity and retention time of all measured
-#' #  lipids in QC samples
-#' d_qc <- data_normalized[, data_normalized$group == "QC"]
-#' # plot_molecules(d_qc, "cv", "Area")
-#'
-#' # turn off interactivity
-#' use_interactive_graphics(interactive = FALSE)
+#' if (requireNamespace("plotly", quietly = TRUE)) {
+#'   use_interactive_graphics(TRUE)
+#'   use_interactive_graphics(FALSE)
+#' }
 use_interactive_graphics <- function(interactive = TRUE) {
   if (interactive) {
     if (!requireNamespace("plotly", quietly = TRUE)) {

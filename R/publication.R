@@ -75,6 +75,11 @@ theme_lipid <- function(theme=c("publication","default"),...) {
 #' @return One row per observed contrast and selected class. Median logFC uses
 #' all rows in the class. Counts are measured rows, not unique structures.
 #' No p values are recomputed and this is not a test of enrichment.
+#' @examples
+#' effects <- data.frame(contrast = "B - A", Class = c("PC", "PC", "PE"),
+#'                       logFC = c(1.2, -0.3, -1.5),
+#'                       adj.P.Val = c(0.01, 0.7, 0.02))
+#' volcano_summary(effects)
 #' @export
 volcano_summary <- function(de.results,highlight=NULL,logFC.cutoff=1,p.cutoff=.05) {
   d <- as.data.frame(de.results)
@@ -129,8 +134,12 @@ volcano_summary <- function(de.results,highlight=NULL,logFC.cutoff=1,p.cutoff=.0
       xanchor="right",yanchor="top",align="left",showarrow=FALSE,
       text=paste(lab,collapse="<br>"),bgcolor="white",borderpad=4))))
   }
-  p + annotate("label",x=Inf,y=Inf,label=paste(lab,collapse="\n"),
+  label_args <- list(geom="label",x=Inf,y=Inf,label=paste(lab,collapse="\n"),
     hjust=1.04,vjust=1.06,fill="white",colour="#16181A",
-    family=.style()$font,size=.style()$size*.32,linewidth=0,lineheight=1.08)
+    family=.style()$font,size=.style()$size*.32,lineheight=1.08)
+  # ggplot2 3.5 uses label.size, while newer releases support linewidth.
+  border <- if ("linewidth" %in% ggplot2::GeomLabel$aesthetics()) "linewidth" else "label.size"
+  label_args[[border]] <- 0
+  p + do.call(ggplot2::annotate, label_args)
 }
 utils::globalVariables(c(".focus",".pass"))

@@ -5,3 +5,7 @@
 ^gallery$
 
 ^\.git$
+^README[.]md$
+^man/figures$
+^LICENSE[.]md$
+^cran-comments[.]md$

@@ -50,22 +50,12 @@ for each lipid, but can also be used to look at different measures, such as
 }
 \examples{
 data(data_normalized)
-d_qc <- data_normalized[, data_normalized$group == "QC"]
-
-# plot the variation in intensity and retention time of all measured
-#   lipids in QC samples
-plot_molecules(d_qc, "cv", "Area")
-plot_molecules(d_qc, "cv", "Retention Time", log = FALSE)
-
-# plot the variation in intensity, RT of ISTD (internal standards)
-#   in QC samples
-d_istd_qc <- data_normalized[
-  rowData(data_normalized)$istd,
-  data_normalized$group == "QC"
-]
-plot_molecules(d_istd_qc, "sd", "Area")
-plot_molecules(d_istd_qc, "sd", "Retention Time", log = FALSE)
-
-plot_molecules(d_istd_qc, "boxplot")
-plot_molecules(d_istd_qc, "boxplot", "Retention Time", log = FALSE)
+# Inspect a small panel of QC features and internal standards.
+qc <- data_normalized[, data_normalized$group == "QC"]
+plot_molecules(qc[1:12, ], "cv", "Area")
+standards <- qc[rowData(qc)$istd, ]
+rt <- assay(standards, "Retention Time")
+complete <- standards[rowSums(!is.finite(rt)) == 0, ]
+plot_molecules(complete, "sd", "Retention Time", log = FALSE)
+plot_molecules(standards, "boxplot", "Area")
 }

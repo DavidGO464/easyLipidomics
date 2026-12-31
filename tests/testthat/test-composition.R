@@ -56,7 +56,7 @@ test_that("sets, ranks and figures use the chosen convention", {
   expect_false(any(x[9] %in% unlist(s)))
   expect_false("Class_PC P-" %in% names(gen_lipidsets(d,3,stratify_linkage=TRUE)))
   set.seed(43)
-  en <- lsea(d,db_convention="chain_cc",stratify_linkage=TRUE,BPPARAM=BiocParallel::SerialParam())
+  en <- lsea(d,db_convention="chain_cc",stratify_linkage=TRUE,nproc=1)
   expect_equal(attr(en,"sets"),s)
   expect_equal(en$size[en$set=="total_cs_1"],4)
   expect_equal(en$padj,stats::p.adjust(en$pval,"BH"))

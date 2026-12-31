@@ -261,7 +261,8 @@ significant_molecules <- function(de.results, p.cutoff = 0.05,
 #' @return `plot_results_volcano` returns a ggplot object.
 #' @export
 #' @examples
-#' plot_results_volcano(de_results, show.labels = FALSE, logFC.cutoff = 0.5)
+#' plot_results_volcano(de_results, show.labels = FALSE,
+#'     logFC.cutoff = 0.5)
 plot_results_volcano <- function(de.results, show.labels = TRUE,
                                  logFC.cutoff = 1, p.cutoff = 0.05,
                                  color_by=c("direction","Class","Category","Main_class","Subclass"),top.labels=3,

@@ -4,12 +4,12 @@
 \alias{export_results}
 \title{Save a reproducible local analysis bundle}
 \usage{
-export_results(results, path = "easyLipidomics_results")
+export_results(results, path)
 }
 \arguments{
 \item{results}{Named list of experiments, result tables, graphics and other objects.}
 
-\item{path}{New directory. Existing files and directories are never overwritten.}
+\item{path}{Required path to a new directory. Existing files and directories are never overwritten.}
 }
 \value{
 Directory invisibly. The full list is serialized in results.rds.

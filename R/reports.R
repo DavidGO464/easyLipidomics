@@ -102,7 +102,7 @@ processing_history <- function(data,detailed=FALSE) {
 
 #' Save a reproducible local analysis bundle
 #' @param results Named list of experiments, result tables, graphics and other objects.
-#' @param path New directory. Existing files and directories are never overwritten.
+#' @param path Required path to a new directory. Existing files and directories are never overwritten.
 #' @return Directory invisibly. The full list is serialized in results.rds.
 #' Tables, annotations, sample metadata and recorded history are exported as CSV.
 #' Static ggplot graphics are exported to PDF. Other objects including interactive
@@ -113,11 +113,12 @@ processing_history <- function(data,detailed=FALSE) {
 #' list.files(path)
 #' unlink(path, recursive = TRUE)
 #' @export
-export_results <- function(results,path="easyLipidomics_results") {
+export_results <- function(results, path) {
   if(!is.list(results)||is.data.frame(results)||!length(results)||
      is.null(names(results))||anyNA(names(results))||anyDuplicated(tolower(names(results)))||
      any(!grepl("^[A-Za-z0-9][A-Za-z0-9_-]*$",names(results))))
     stop("Use a named list with unique simple names")
+  if(missing(path)) stop("Supply an explicit output directory in path")
   if(!is.character(path)||length(path)!=1||is.na(path)||!nzchar(path)||file.exists(path))
     stop("Choose a new output directory")
   if(!dir.create(path,recursive=TRUE,showWarnings=FALSE)) stop("Cannot create output directory")

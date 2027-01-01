@@ -1,6 +1,6 @@
 Package: easyLipidomics
 Title: Integrated Analysis and Visualization of Lipidomics Data
-Version: 1.9.1
+Version: 1.9.2
 URL: https://github.com/DavidGO464/easyLipidomics
 BugReports: https://github.com/DavidGO464/easyLipidomics/issues
 Authors@R: c(

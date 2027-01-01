@@ -1,4 +1,4 @@
-# easyLipidomics 1.9.1 | User manual
+# easyLipidomics 1.9.2 | User manual
 
 [Project](https://github.com/DavidGO464/easyLipidomics) · [Release files](https://github.com/DavidGO464/easyLipidomics/releases) · [Report a problem](https://github.com/DavidGO464/easyLipidomics/issues)
 
@@ -16,7 +16,7 @@ BiocManager::install("DavidGO464/easyLipidomics", ask = FALSE, update = FALSE)
 BiocManager::install(c("ggrepel", "plotly", "withr", "missForest", "statmod", "BiocParallel"), update = FALSE)
 ~~~
 
-The third line installs optional features. To use the downloaded R archive with dependencies in place, run `install.packages(file.choose(), repos = NULL, type = "source")` and select easyLipidomics_1.9.1.tar.gz. Use the README for the full dependency list. Start a fresh R session without lipidr or earlier development builds. They register the same S4 class.
+The third line installs optional features. To use the downloaded R archive with dependencies in place, run `install.packages(file.choose(), repos = NULL, type = "source")` and select easyLipidomics_1.9.2.tar.gz. Use the README for the full dependency list. Start a fresh R session without lipidr or earlier development builds. They register the same S4 class.
 
 ~~~r
 library(easyLipidomics)
@@ -183,6 +183,21 @@ The installed `composition-demo.R` script uses the original linear Skyline areas
 
 ## 5. Normalize once and document the reference
 
+### Review blank labels before normalization
+
+The default `exclude = "blank"` in `normalize_pqn()`, `normalize_istd()` and `mva()` checks the first nonempty label per sample in `sample_type`, `type`, then `group`. Only the label `blank` (ignoring case and surrounding spaces) excludes a sample. Other low totals trigger a warning. Review the run sheet before removing weak biological samples. Use an explicit logical mask for other labels.
+
+A retained column with no positive measured signal cannot be normalized.
+Check missing values and instrument failures. To reproduce the old TIC rule
+on a linear assay, pass this mask as `exclude` instead of the default.
+For log2 assays convert to linear intensities first.
+
+```r
+tic <- colSums(assay(s, "Area"), na.rm = TRUE)
+legacy_mask <- tic == 0 | tic < median(tic) / 50
+colnames(s)[legacy_mask]
+```
+
 ### PQN for the worked example
 
 ~~~r
@@ -193,7 +208,7 @@ print(processing_history(d))
 stopifnot(ncol(d) == 44, all(is.finite(assay(d, "Area"))))
 ~~~
 
-Here exclusion removes columns from the result. The remaining 44 biological samples define the reference. PQN computes each feature's mean across retained samples, uses positive finite references, divides each sample by those references and takes the median quotient as its dilution factor. The intensity is divided by this factor before logging. Large coordinated biological shifts can influence the reference. Check the recorded factors and experimental design.
+Here exclusion removes columns from the result. The remaining 44 biological samples define the reference. PQN computes each feature's mean across retained samples, uses positive finite references for nonstandard rows, divides each sample by those references and takes the median quotient as its dilution factor. The intensity is divided by this factor before logging. All rows, including standards, are scaled by the resulting factor. Set `exclude_istd = FALSE` to include flagged standards in the median as in 1.9.1. Inspect `rowData(s)$istd` first. Large coordinated biological shifts can influence the reference. Check the recorded factors and experimental design.
 
 Missing entries are retained with a warning. Resolve negative or infinite values upstream. A positive intensity below 1 can yield a negative log2 value. A zero cannot be log transformed. Use `log = FALSE` if the intended output is linear and review zeros explicitly. Do not silently add a constant.
 
@@ -370,7 +385,7 @@ stopifnot(nrow(cv$predictions) == 66,
           all(table(cv$predictions$iteration, cv$predictions$sample) == 1))
 ~~~
 
-There are 22 samples in this pair of groups. Each is held out once per repeat, giving 66 predictions from 22 independent units if the samples are independent. Repeats are not additional subjects. The function estimates preprocessing within each training split, including optional PQN, mean imputation and variance filtering. Scaling is fitted by the model. The workflow does not validate prior whole-dataset feature selection, ISTD normalization or missForest. For repeated visits use `block = "subject_id"` with a subject column in colData. Metrics weight samples equally. The outer folds hold subjects out together. Internal ropls diagnostics do not use these folds. Hyperparameter selection needs nested validation or independent data.
+There are 22 samples in this pair of groups. Each is held out once per repeat, giving 66 predictions from 22 independent units if the samples are independent. Repeats are not additional subjects. Use the original assay before easyOmicsCorrect. The check rejects its returned assays, including linear outputs, while leaving the original assay available. Metadata cannot identify unrecorded processing. The function estimates preprocessing within each training split, including optional PQN, mean imputation and variance filtering. Scaling is fitted by the model. The workflow does not validate prior whole-dataset feature selection, ISTD normalization or missForest. For repeated visits use `block = "subject_id"` with a subject column in colData. Metrics weight samples equally. The outer folds hold subjects out together. Internal ropls diagnostics do not use these folds. Hyperparameter selection needs nested validation or independent data.
 
 ## 10. Save, inspect and reproduce
 

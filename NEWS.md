@@ -1,3 +1,16 @@
+# easyLipidomics 1.9.2
+
+- `validate_mva()` checks the selected assay's processing history and
+  easyOmicsCorrect metadata. Select the original raw assay for validation.
+  Recheck predictions made from globally processed inputs.
+- `normalize_pqn()` excludes flagged internal standards when estimating
+  factors and retains them in the scaled assay. Use `exclude_istd = FALSE`
+  for the earlier calculation. Revisit analyses with standards in the input.
+- The default blank filter in both normalization functions and `mva()`
+  uses sample labels. Low signal alone prompts review. Check sample IDs
+  and group sizes when repeating earlier analyses. The user guide shows
+  how to reproduce the previous total-intensity filter.
+
 # easyLipidomics 1.9.1
 
 - `export_results()` now requires an explicit output directory. Existing files and directories remain protected.

@@ -19,6 +19,10 @@
 #' samples equally, so subjects with more visits contribute more predictions.
 #' @param scaleC Scaling method passed to ropls.
 #' @details Excludes internal standards. Select biological samples explicitly.
+#' Use the original assay before easyOmicsCorrect. Returned assays are
+#' rejected even on the linear scale. A temporary fill is distinct from final
+#' imputation, but the returned assay cannot certify fold-specific fitting.
+#' Previously processed matrices without metadata cannot be detected.
 #' No automatic blank filtering, component tuning or global imputation.
 #' Training means impute both partitions on the analysis scale. Training-only
 #' variance filters and scaling are learned separately in each split.
@@ -57,11 +61,7 @@ validate_mva <- function(data,group_col,method=c("PLS-DA","OPLS-DA","OPLS"),
      (method!="PLS-DA" && (orthoI<1 || predI!=1))) stop("Invalid validation settings")
   if(!inherits(data,"LipidomicsExperiment")) stop("Expected LipidomicsExperiment")
   if(!is_summarized(data)) stop("Summarize transitions first")
-  past <- metadata(data)$processing
-  if(is_logged(data,measure) || is_normalized(data,measure) ||
-     any(vapply(past,function(e) e$operation %in% c("impute","PQN","ISTD","filter_cv") &&
-                  identical(e$measure,measure),logical(1))))
-    stop("Supply raw linear data before global preprocessing")
+  .check_cv_history(data, measure)
   .ids(colnames(data),"sample")
   .ids(rownames(data),"feature")
   if(!is.character(group_col) || length(group_col)!=1 || !group_col %in% names(colData(data)))
@@ -199,4 +199,36 @@ validate_mva <- function(data,group_col,method=c("PLS-DA","OPLS-DA","OPLS"),
     if(all(load>0)) return(assignment[match(subjects,rownames(counts))])
   }
   stop("Could not balance classes across subject blocks. Reduce folds or review subjects.")
+}
+
+.check_cv_history <- function(data, measure) {
+  info <- metadata(data)
+  if (is_logged(data, measure) || is_normalized(data, measure))
+    stop("Supply raw linear data before global preprocessing")
+  # Only inspect the selected output. The original assay may coexist with it.
+  index <- info[["easyOmicsCorrect"]]
+  history <- info[["processing"]]
+  recorded <- function(operations) {
+    any(vapply(history, function(event) {
+      isTRUE(event[["measure"]] == measure) &&
+        isTRUE(event[["operation"]] %in% operations)
+    }, logical(1)))
+  }
+  if (recorded(c("impute", "PQN", "ISTD", "filter_cv")))
+    stop("Supply raw linear data before global preprocessing")
+  if (measure %in% names(index) || recorded("easyOmicsCorrect")) {
+    entry <- index[[measure]]
+    # Masks describe different operations. Neither establishes that a fit
+    # excluded the held-out subjects, even if all output values are finite.
+    reason <- if ("imputation" %in% entry[["prior"]] || any(entry[["imputed"]] %in% TRUE)) {
+      "final imputation"
+    } else if (any(entry[["temporary"]] %in% TRUE)) {
+      "temporary filling during fitting"
+    } else {
+      "processing outside the validation splits"
+    }
+    stop("Supply raw linear data before global preprocessing. Assay ", measure,
+         " is an easyOmicsCorrect output (", reason, "). Select the original assay.")
+  }
+  invisible(TRUE)
 }

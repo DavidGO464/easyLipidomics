@@ -25,7 +25,13 @@ stopifnot(is_logged(d, "Area"), is_normalized(d, "Area"))
 The example already contains normalized log2 intensities. Do not normalize
 them again. For raw measurements, examine plots of pooled quality controls
 before choosing the filtering threshold and the normalization reference.
-The installed script below illustrates these steps on the Skyline files.
+Check blank labels in sample metadata. A low total alone prompts a warning.
+PQN estimates factors from nonstandard rows by default. Inspect
+`rowData(d)$istd` before choosing a normalization strategy.
+For predictive validation, start from the original linear assay before
+global correction or imputation. Keep the original assay alongside any
+easyOmicsCorrect output. The installed script below illustrates QC and
+normalization on the Skyline files.
 
 ```{r script}
 system.file("robustness-demo.R", package = "easyLipidomics", mustWork = TRUE)

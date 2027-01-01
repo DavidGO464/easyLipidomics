@@ -10,7 +10,8 @@ normalize_pqn(
   exclude = "blank",
   log = TRUE,
   reference = c("mean", "median", "qc"),
-  qc = NULL
+  qc = NULL,
+  exclude_istd = TRUE
 )
 }
 \arguments{
@@ -19,9 +20,11 @@ normalize_pqn(
 \item{measure}{Which measure to use as intensity, usually Area,
 Area Normalized or Height. Default is \code{Area}.}
 
-\item{exclude}{Default "blank" detects blanks by TIC. Alternatively use NULL,
-a complete logical mask in sample order or a vector of unique sample names.
-To target only a sample named blank, use a logical mask.}
+\item{exclude}{Default "blank" excludes only samples labelled blank (case insensitive).
+Use the first nonempty value per sample in sample_type, type, then group
+in colData. Low total signal alone triggers a warning. Use NULL to keep
+all samples, or supply sample IDs or a complete logical mask in sample order.
+Use a mask to target a sample named blank.}
 
 \item{log}{Whether the normalized values should be log2 transformed. Default
 is \code{TRUE}.}
@@ -34,6 +37,8 @@ in original sample order. Selecting a reference does not remove samples.
 Input must be linear. NA is retained, NaN, infinity and negative
 intensities are rejected. Logging requires positive values and uses
 log2 without flooring. See metadata(data)$processing for factors.}
+
+\item{exclude_istd}{Exclude flagged internal standards when estimating dilution factors. All rows are scaled. Use FALSE to include standards as in 1.9.1.}
 }
 \value{
 A LipidomicsExperiment object with normalized values

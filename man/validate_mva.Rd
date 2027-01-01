@@ -64,6 +64,10 @@ Repeated out-of-fold validation of fixed supervised models
 }
 \details{
 Excludes internal standards. Select biological samples explicitly.
+Use the original assay before easyOmicsCorrect. Returned assays are
+rejected even on the linear scale. A temporary fill is distinct from final
+imputation, but the returned assay cannot certify fold-specific fitting.
+Previously processed matrices without metadata cannot be detected.
 No automatic blank filtering, component tuning or global imputation.
 Training means impute both partitions on the analysis scale. Training-only
 variance filters and scaling are learned separately in each split.

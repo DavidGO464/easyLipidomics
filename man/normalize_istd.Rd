@@ -12,9 +12,11 @@ normalize_istd(data, measure = "Area", exclude = "blank", log = TRUE)
 \item{measure}{Which measure to use as intensity, usually Area,
 Area Normalized or Height. Default is \code{Area}.}
 
-\item{exclude}{Default "blank" detects blanks by TIC. Alternatively use NULL,
-a complete logical mask in sample order or a vector of unique sample names.
-To target only a sample named blank, use a logical mask.}
+\item{exclude}{Default "blank" excludes only samples labelled blank (case insensitive).
+Use the first nonempty value per sample in sample_type, type, then group
+in colData. Low total signal alone triggers a warning. Use NULL to keep
+all samples, or supply sample IDs or a complete logical mask in sample order.
+Use a mask to target a sample named blank.}
 
 \item{log}{whether the normalized values should be log2 transformed. Default
 is \code{TRUE}.}

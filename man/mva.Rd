@@ -58,8 +58,11 @@ Imputation precedes validation. Diagnostics are exploratory.}
 \item{...}{Extra arguments to be passed to \code{\link[ropls:opls]{ropls::opls()}} for ropls models,
 ignored in other methods.}
 
-\item{exclude}{Default "blank" applies the total-signal filter. Use NULL
-to retain all samples, or specify sample IDs or a logical exclusion mask.}
+\item{exclude}{Default "blank" excludes only samples labelled blank (case insensitive).
+Use the first nonempty value per sample in sample_type, type, then group
+in colData. Low total signal alone triggers a warning. Use NULL to keep
+all samples, or supply sample IDs or a complete logical mask in sample order.
+Use a mask to target a sample named blank.}
 
 \item{mvaresults}{Results obtained from \code{\link[=mva]{mva()}}.}
 
@@ -107,7 +110,7 @@ The available methods are PCA, PCoA, PLS-DA, OPLS and OPLS-DA. The OPLS method
 requires a numeric y-variable, whilst OPLS-DA requires two groups for
 comparison. By default, for OPLS and OPLS-DA the number of predictive and
 orthogonal components are set to 1.
-Blank samples are automatically detected (using TIC) and excluded.
+The default blank filter uses sample metadata.
 For out-of-fold validation of supervised predictions starting from raw
 data, use \code{\link[=validate_mva]{validate_mva()}}. The metrics here are internal to the fitted model.
 Missing data are imputed using average lipid intensity across selected samples.

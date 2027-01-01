@@ -5,6 +5,7 @@
 #' the distribution of quotients between samples and a reference spectrum,
 #' followed by sample normalization using this dilution factor.
 #' The default is the arithmetic mean of retained samples.
+#' @param exclude_istd Exclude flagged internal standards when estimating dilution factors. All rows are scaled. Use FALSE to include standards as in 1.9.1.
 #' @param reference Mean, median, or median of retained QC samples.
 #' @param qc For reference = "qc", sample IDs or a complete logical mask
 #'   in original sample order. Selecting a reference does not remove samples.
@@ -15,9 +16,11 @@
 #' @param data LipidomicsExperiment object.
 #' @param measure Which measure to use as intensity, usually Area,
 #'   Area Normalized or Height. Default is `Area`.
-#' @param exclude Default "blank" detects blanks by TIC. Alternatively use NULL,
-#'   a complete logical mask in sample order or a vector of unique sample names.
-#'   To target only a sample named blank, use a logical mask.
+#' @param exclude Default "blank" excludes only samples labelled blank (case insensitive).
+#'   Use the first nonempty value per sample in sample_type, type, then group
+#'   in colData. Low total signal alone triggers a warning. Use NULL to keep
+#'   all samples, or supply sample IDs or a complete logical mask in sample order.
+#'   Use a mask to target a sample named blank.
 #'
 #' @param log Whether the normalized values should be log2 transformed. Default
 #'   is `TRUE`.
@@ -46,7 +49,8 @@
 #' )
 normalize_pqn <- function(data, measure = "Area",
                           exclude = "blank", log = TRUE,
-                          reference=c("mean","median","qc"), qc=NULL) {
+                          reference=c("mean","median","qc"), qc=NULL, exclude_istd=TRUE) {
+  .flag(exclude_istd)
   reference <- match.arg(reference)
   if (!is.null(qc) && reference!="qc") stop("Specify reference='qc' when supplying qc")
   ids <- if(reference=="qc") .qc_ids(data,qc)
@@ -58,12 +62,18 @@ normalize_pqn <- function(data, measure = "Area",
   ref <- if(reference=="mean") rowMeans(pool,na.rm=TRUE) else
     apply(pool,1,stats::median,na.rm=TRUE)
   ok <- is.finite(ref) & ref > 0
-  if (!any(ok)) stop("No positive PQN reference")
+  if (exclude_istd) {
+    standards <- rowData(data)$istd
+    if (!is.logical(standards) || length(standards) != nrow(m) || anyNA(standards))
+      stop("Invalid internal standard flags")
+    ok <- ok & !standards
+  }
+  if (!any(ok)) stop("No positive PQN reference among eligible features")
   factors <- apply(m[ok,,drop=FALSE] / ref[ok], 2, median, na.rm=TRUE)
   if (any(!is.finite(factors) | factors<=0)) stop("Invalid PQN dilution factor")
   assay(data,measure) <- sweep(m, 2, factors, "/")
   .finish_norm(.record(data,"PQN",measure, log2_transform=log, factors=factors, reference=ref,
-    reference_method=reference,reference_samples=ids,unused_reference=rownames(m)[!ok]), measure, log)
+    exclude_istd=exclude_istd, reference_method=reference,reference_samples=ids,unused_reference=rownames(m)[!ok]), measure, log)
 }
 
 #' Normalize each class by its corresponding internal standard(s).
@@ -82,9 +92,11 @@ normalize_pqn <- function(data, measure = "Area",
 #' @param data LipidomicsExperiment object.
 #' @param measure Which measure to use as intensity, usually Area,
 #'   Area Normalized or Height. Default is `Area`.
-#' @param exclude Default "blank" detects blanks by TIC. Alternatively use NULL,
-#'   a complete logical mask in sample order or a vector of unique sample names.
-#'   To target only a sample named blank, use a logical mask.
+#' @param exclude Default "blank" excludes only samples labelled blank (case insensitive).
+#'   Use the first nonempty value per sample in sample_type, type, then group
+#'   in colData. Low total signal alone triggers a warning. Use NULL to keep
+#'   all samples, or supply sample IDs or a complete logical mask in sample order.
+#'   Use a mask to target a sample named blank.
 #' @param log whether the normalized values should be log2 transformed. Default
 #'   is `TRUE`.
 #'
@@ -147,7 +159,6 @@ normalize_istd <- function(data, measure = "Area",
   .ready(data,measure)
   if (is_normalized(data,measure)) stop(measure," is already normalized.")
   if (is_logged(data,measure)) stop("Normalization requires linear intensities")
-  if(identical(exclude,"blank")) .check_signal(assay(data,measure))
   exclude <- .sample_exclusions(data,measure,exclude)
   if(any(exclude)) {
     .report_samples(colnames(data)[exclude])
@@ -155,6 +166,8 @@ normalize_istd <- function(data, measure = "Area",
     data <- data[,!exclude]
   }
   .check_signal(assay(data,measure))
+  if (any(colSums(assay(data,measure), na.rm=TRUE) == 0))
+    stop("No positive signal in a retained sample. Review zero or missing intensities.")
   if (anyNA(assay(data,measure))) warning("NA retained. No implicit imputation.")
   data
 }
@@ -177,7 +190,23 @@ normalize_istd <- function(data, measure = "Area",
 .sample_exclusions <- function(data,measure,exclude) {
   .ids(colnames(data),"sample")
   if (identical(exclude,"blank")) {
-    exclude <- .is_blank(data,measure)
+    # Prefer an explicit sample role over the experimental group.
+    cd <- colData(data)
+    role <- rep("", ncol(data))
+    for (field in intersect(c("sample_type", "type", "group"), names(cd))) {
+      value <- trimws(tolower(as.character(cd[[field]])))
+      use <- !nzchar(role) & !is.na(value)
+      role[use] <- value[use]
+    }
+    exclude <- role == "blank"
+    if (any(!exclude)) {
+      retained <- data[, !exclude]
+      low <- .is_blank(retained, measure)
+      if (any(low))
+        warning("Low total signal in retained samples: ",
+                paste(colnames(retained)[low], collapse=", "),
+                ". Review sample roles or supply an explicit exclusion mask.")
+    }
   } else if (is.character(exclude)) {
     .ids(exclude,"excluded sample")
     if (!all(exclude %in% colnames(data))) stop("Unknown excluded sample")

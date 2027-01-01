@@ -6,7 +6,7 @@
 
 **We built easyLipidomics to make the decisions behind a lipidomics result visible and reproducible.** Two names can describe the same lipid. A class may lack a matching internal standard. A model can separate groups in a plot yet perform poorly on new samples. We wanted researchers to see these issues early, choose how to handle them and keep a record of what changed.
 
-**Version 1.9.1** checks every downloaded analysis against the requested Workbench identifier. Follow the [annotation guide](vignettes/annotation.Rmd) or [quality and enrichment workflow](vignettes/quality-and-enrichment.Rmd). Both run offline after installation.
+**Version 1.9.2** checks assay provenance before predictive validation, estimates PQN factors without flagged standards by default and uses sample labels to identify blanks. See [changes affecting previous analyses](NEWS.md). Follow the [annotation guide](vignettes/annotation.Rmd) or [quality and enrichment workflow](vignettes/quality-and-enrichment.Rmd). Both run offline after installation.
 
 **New in 1.9.0.** Test lipid sets with CAMERA or FRY, rank by moderated t, or compare carbon and double-bond groups within each class. Use pooled QC samples for normalization and keep repeated visits together during model validation. [Run the statistical example](inst/robustness-demo.R) or [read the manual](inst/USER-GUIDE.md).
 
@@ -42,7 +42,7 @@ In the bundled Skyline example, **8 of 25 sphingomyelin signals** passed both th
 
 ## Follow the analysis
 
-The [gallery script](gallery/all-plots.R) starts with **58 injections** across three Skyline files. It uses 12 pooled QC injections to assess precision, sets aside two blanks and retains 44 biological samples. The diet contrast compares 11 HighFat_water samples with 11 NormalDiet_water samples. Select any figure to enlarge it.
+The published figures use the earlier PQN convention. The [gallery script](gallery/all-plots.R) starts with **58 injections** across three Skyline files. It uses 12 pooled QC injections to assess precision, sets aside two blanks and retains 44 biological samples. The diet contrast compares 11 HighFat_water samples with 11 NormalDiet_water samples. Select any figure to enlarge it.
 
 ### 1. Inspect sample quality and lipid identities
 
@@ -211,7 +211,7 @@ if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocMana
 BiocManager::install(c("SummarizedExperiment", "jsonlite", "data.table", "S4Vectors",
   "rlang", "dplyr", "tidyr", "forcats", "ggplot2", "limma", "fgsea", "ropls",
   "imputeLCMD", "magrittr", "withr", "ggrepel", "plotly", "statmod", "BiocParallel"), update = FALSE)
-install.packages("easyLipidomics_1.9.1.tar.gz", repos = NULL, type = "source")
+install.packages("easyLipidomics_1.9.2.tar.gz", repos = NULL, type = "source")
 ~~~
 
 ## Try it in R
@@ -251,8 +251,8 @@ These are implementation differences. Their value depends on your data and study
 
 ## Interpretation and limitations
 
-- The automatic blank rule in `mva()` excludes samples with zero total signal or less than 1/50 of the median total on the linear scale. Verify retained identifiers and group sizes.
-- The held-out workflow supports training-fold mean imputation and optional PQN and log transformation. It cannot validate earlier whole-dataset processing, missForest or ISTD. Related subjects and repeated samples require appropriate splitting.
+- The default `exclude = "blank"` in `normalize_pqn()`, `normalize_istd()` and `mva()` checks the first nonempty label per sample in `sample_type`, `type`, then `group`. Only the label `blank` (ignoring case and surrounding spaces) excludes a sample. Other low totals trigger a warning. Review the run sheet before removing weak biological samples. Use an explicit logical mask for other labels.
+- For `validate_mva()`, select the original raw assay. An easyOmicsCorrect output can contain global corrections even on the linear scale. The held-out workflow supports training-fold mean imputation and optional PQN and log transformation. It cannot validate earlier whole-dataset processing, missForest or ISTD. Related subjects and repeated samples require appropriate splitting.
 - Review ambiguous assignments and verify standards before normalization. The logged flag means log2. State setters do not transform measurements. See the [migration and troubleshooting guidance](inst/USER-GUIDE.md#11-troubleshooting-and-reporting).
 
 ## Provenance

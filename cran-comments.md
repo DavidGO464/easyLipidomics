@@ -1,4 +1,4 @@
-## First submission of easyLipidomics 1.9.1
+## First submission of easyLipidomics 1.9.2
 
 This is the first CRAN submission under this name. Version numbers follow
 the public GitHub releases. The package is an independently maintained MIT
@@ -20,7 +20,7 @@ An independent round trip with easyOmicsCorrect 0.3.3 checks assay identity,
 sample metadata and protection of missing QC measurements. These external
 checks are not needed to build or use the package.
 
-## Pre-submission results
+## Previous checks for 1.9.1
 
 * Debian 13, R 4.5.0, R CMD check --as-cran on the source archive finished
   with 0 errors, 0 warnings and 0 notes. Both vignettes rebuilt and the PDF
@@ -47,7 +47,7 @@ checks are not needed to build or use the package.
   predictions. Workbench checks include synthetic text and JSON responses
   with deliberately mismatched identifiers.
 
-## Windows incoming check
+## Previous Windows incoming check for 1.9.1
 
 Win-builder on R-devel r91164 checked revision fabd1a1 after the
 export_results() change and reported 0 errors, 0 warnings and 1 incoming

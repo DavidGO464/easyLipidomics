@@ -127,7 +127,8 @@ selected <- if (apply_cv) s[qc_table$pass, ] else s
 exclude <- selected$group %in% c("blank", "QC")
 bio <- selected[, !exclude]
 stopifnot(ncol(bio) == 44, all(assay(bio, "Area") > 0))
-d <- normalize_pqn(selected, exclude = exclude, log = TRUE)
+# Reproduce the pre-1.9.2 gallery, including standards in factor estimation.
+d <- normalize_pqn(selected, exclude = exclude, log = TRUE, exclude_istd = FALSE)
 stopifnot(identical(colnames(bio), colnames(d)), all(is.finite(assay(d, "Area"))))
 write_table(processing_history(d), "processing")
 write_table(data.frame(sample = colnames(s), group = s$group,

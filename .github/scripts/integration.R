@@ -35,3 +35,16 @@ stopifnot(!any(mask[, m$type != "sample"]), mask[2, bio],
           is.finite(assay(filled, "Area_corrected")[2, bio]),
           isTRUE(mcols(assays(filled))$logged[2]))
 cat("Assay, annotations, alignment, QC protection and imputation passed.\n")
+
+# The output can be linear and not normalized despite global processing.
+linear <- to_lipidomics(fit, obj, id = "align", reason = "CV provenance test",
+                        transformation = "linear", imputation = "knn_cr")
+stopifnot(!is_logged(linear, "Area_corrected"),
+          !is_normalized(linear, "Area_corrected"))
+for (candidate in list(out, linear)) {
+  err <- tryCatch(validate_mva(candidate, "group", measure = "Area_corrected"),
+                  error = identity)
+  stopifnot(inherits(err, "error"), grepl("easyOmicsCorrect", conditionMessage(err)))
+  easyLipidomics:::.check_cv_history(candidate, "Area")
+}
+cat("Cross-validation provenance checks passed.\n")

@@ -92,7 +92,12 @@ test_that("QC masks determine CV and reference without dropping study samples",{
   norm <- normalize_pqn(d,exclude="s24",reference="qc",qc=q,log=FALSE)
   x <- assay(d)[,-24]
   ref <- apply(x[,1:3],1,median)
-  expect_equal(assay(norm),sweep(x,2,apply(x/ref,2,median),"/"))
+  # Row 36 is the standard. Only analytes determine the default factors.
+  factors <- apply(x[-36,,drop=FALSE]/ref[-36],2,median)
+  expect_equal(assay(norm),sweep(x,2,factors,"/"))
+  legacy <- normalize_pqn(d,exclude="s24",reference="qc",qc=q,log=FALSE,
+                          exclude_istd=FALSE)
+  expect_equal(assay(legacy),sweep(x,2,apply(x/ref,2,median),"/"))
   expect_equal(metadata(norm)$processing[[2]]$reference_samples,colnames(d)[q])
   med <- normalize_pqn(d,exclude=NULL,reference="median")
   expect_equal(metadata(med)$processing[[1]]$reference,apply(assay(d),1,median))

@@ -26,7 +26,11 @@ test_that("normalization uses measured profiles and preserves scale",{
   expect_true(is_normalized(u,"Area"))
   expect_error(normalize_istd(u),"already")
   ref <- sweep(a,2,apply(a/rowMeans(a),2,median),"/")
-  expect_equal(assay(normalize_pqn(d)),log2(ref))
+  expect_equal(assay(normalize_pqn(d, exclude_istd=FALSE)),log2(ref))
+  # Estimate factors without the two standards, then scale every row.
+  analytes <- a[-c(1,9),,drop=FALSE]
+  factors <- apply(analytes/rowMeans(analytes),2,median)
+  expect_equal(assay(normalize_pqn(d)),log2(sweep(a,2,factors,"/")))
   expect_lt(assay(normalize_pqn(d))[17,1],0)
   assay(d)[1,1] <- -Inf
   expect_error(normalize_pqn(d))

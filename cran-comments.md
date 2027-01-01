@@ -41,17 +41,19 @@ checks are not needed to build or use the package.
   environment. MultiDataSet declares "file LICENSE" and the file contains
   the MIT license. We do not redistribute MultiDataSet.
   https://github.com/bioc/MultiDataSet/blob/RELEASE_3_24/LICENSE
-* On a fixed example, comparisons with 1.9.0 preserved the exported API,
+* On a fixed example, comparisons with 1.9.0 preceded the change requiring an explicit
+  path in export_results(). They preserved
   annotations, 268 differential results, three set analyses and 64 held-out
   predictions. Workbench checks include synthetic text and JSON responses
   with deliberately mismatched identifiers.
 
 ## Windows incoming check
 
-Win-builder on R-devel r91164 initially reported 0 errors, 0 warnings
-and 1 incoming NOTE. We fixed the invalid file URI in plot_trend.Rd by
-linking directly to the de_analysis() help topic. Only the documentation
-changed. The examples, tests, vignettes and both manuals passed.
+Win-builder on R-devel r91164 checked revision fabd1a1 after the
+export_results() change and reported 0 errors, 0 warnings and 1 incoming
+feasibility NOTE. The earlier invalid file URI is resolved. Examples,
+tests, rebuilt vignettes and both PDF and HTML manuals passed.
+All five GitHub Actions R CMD check jobs passed on this revision.
 
 The spelling flags are intentional. Lipidomics, lipidomics, unsaturation
 and untargeted are technical terms. Ritchie is an author's surname and
